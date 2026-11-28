@@ -1,5 +1,40 @@
 # Changelog
 
+## 0.49.0 - a PDF viewer
+
+### Added
+
+- `PdfViewer` (`gawdux/pdf`, a new subpath): a PDF read in the page with
+  pdf.js. The host gives the document's URL, a `label` and the URL of
+  pdf.js's worker (`workerSrc`); `resources` passes pdf.js's character map,
+  standard font, wasm and colour profile locations when a document needs
+  them. The whole file is fetched in one request unless `rangeRequests` is
+  set. Pages draw as they come within one and a half screens of the view and
+  are released beyond it, so a long document stays in memory; canvases draw
+  at one to two device pixels per CSS pixel. Pages fit the viewer's width up
+  to `maxPageWidth` (960px) less a 12px gutter; Zoom out, Fit to width and
+  Zoom in step through 0.5 to 3 times that width inside the viewer's own
+  scroller, never widening the page. The bar names the page in view ("Page 3
+  of 12"); the controls are the house icon button at header size, 44px
+  targets on a phone. There is no download, print or text selection: the
+  host offers what a reader may take away. A file that cannot be opened
+  shows the host's `failure` snippet (or "This document cannot be shown
+  here.") and calls `onerror` with `{ kind: 'load' }`; a page that fails to
+  draw calls it with `kind: 'render'`. The pure arithmetic is exported too:
+  `PDF_ZOOM_STEPS`, `stepPdfZoom`, `pdfFitWidth`, `pdfPageBox`,
+  `pdfPageInView`, `pdfCanvasRatio`.
+- `pdfjs-dist` (>=6.5.438 <7) is an optional peer dependency, needed only by
+  `gawdux/pdf`. The viewer imports pdf.js's legacy build in the browser only,
+  so server rendering never loads it.
+- `tests/pdf-viewer.test.ts` holds the arithmetic;
+  `tests/pdf-viewer.geometry.test.ts` runs real pdf.js in Chromium at 390,
+  360 and 1440: the fitted width, the first pages drawn and the twelfth not,
+  the coloured centre of a drawn page, 44px controls, the last page drawn and
+  the first released at the end of the scroll, the indicator following it,
+  the 960px cap, zoom inside the viewer's scroller with the page never
+  scrolling sideways, Fit to width, and the fallback and `onerror` for a file
+  that is not a PDF.
+
 ## 0.48.0 - marks on a ledger row
 
 ### Added

@@ -1,6 +1,6 @@
 {
 	"name": "gawdux",
-	"version": "0.48.0",
+	"version": "0.49.0",
 	"description": "Shared UI component library for Svelte applications",
 	"type": "module",
 	"svelte": "./dist/index.js",
@@ -40,6 +40,11 @@
 			"svelte": "./dist/primitives/index.js",
 			"default": "./dist/primitives/index.js"
 		},
+		"./pdf": {
+			"types": "./dist/pdf/index.d.ts",
+			"svelte": "./dist/pdf/index.js",
+			"default": "./dist/pdf/index.js"
+		},
 		"./types": {
 			"types": "./dist/types/index.d.ts",
 			"default": "./dist/types/index.js"
@@ -73,12 +78,13 @@
 	},
 	"peerDependencies": {
 		"@sveltejs/kit": "^2.0.0",
-		"flowbite-svelte": "^0.47.0",
-		"flowbite-svelte-icons": "^2.0.0",
-		"svelte": "^5.0.0",
 		"@tailwindcss/node": "^4.0.2",
 		"esbuild": ">=0.21.0",
-		"playwright-core": "^1.61.0"
+		"flowbite-svelte": "^0.47.0",
+		"flowbite-svelte-icons": "^2.0.0",
+		"playwright-core": "^1.61.0",
+		"svelte": "^5.0.0",
+		"pdfjs-dist": ">=6.5.438 <7"
 	},
 	"peerDependenciesMeta": {
 		"@tailwindcss/node": {
@@ -88,6 +94,9 @@
 			"optional": true
 		},
 		"playwright-core": {
+			"optional": true
+		},
+		"pdfjs-dist": {
 			"optional": true
 		}
 	},
@@ -105,6 +114,7 @@
 		"flowbite-svelte": "^0.47.0",
 		"flowbite-svelte-icons": "^2.0.0",
 		"jsdom": "^25.0.0",
+		"pdfjs-dist": "6.5.438",
 		"playwright-core": "1.61.1",
 		"postcss": "^8.5.15",
 		"publint": "^0.3.22",

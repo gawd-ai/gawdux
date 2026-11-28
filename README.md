@@ -35,6 +35,7 @@ Supported package subpaths:
 - `gawdux/admin`
 - `gawdux/alert-ops`
 - `gawdux/validation`
+- `gawdux/pdf` (the PDF viewer; needs the optional peer `pdfjs-dist` 6.5 or later)
 - `gawdux/test-support` (Node only: the geometry harness and the house rule runner)
 - `gawdux/types`
 - `gawdux/utils`
@@ -643,6 +644,37 @@ always shown, and a small lock beside it while the viewer cannot edit.
   own: the reason is its tooltip and its accessible name (`role="img"`), and
   it is the header's quiet secondary grey, so the chip's colour stays the one
   signal.
+
+## The PDF viewer
+
+`PdfViewer` (`gawdux/pdf`) shows a PDF in the page. The host serves the
+document and pdf.js's worker; the viewer fetches the whole file in one request
+(a host that produces each copy on request, such as a stamped copy, never
+receives range requests; `rangeRequests` turns them on), draws pages as they
+come near the view, releases those far from it, and fits the viewer's width up
+to `maxPageWidth` (960px). Zoom goes in steps from half to three times that
+width inside the viewer's own scroller; on a phone the controls are 44px
+targets. The viewer offers no download, print or text selection: what a reader
+may take away is the host's decision, offered outside it. A file that cannot
+be opened shows the host's `failure` snippet and calls `onerror`.
+
+```svelte
+<script lang="ts">
+  import { PdfViewer } from 'gawdux/pdf';
+  import workerSrc from 'pdfjs-dist/legacy/build/pdf.worker.mjs?url';
+</script>
+
+<div style="height: 70vh">
+  <PdfViewer src="/documents/42/file" label="Supply agreement, version 3" {workerSrc}>
+    {#snippet failure()}<a href="/documents/42/file?download=1">Download the document</a>{/snippet}
+  </PdfViewer>
+</div>
+```
+
+The viewer fills its parent's height, so the host gives the parent one. pdf.js
+is imported in the browser only (its legacy build, for older mobile browsers).
+Documents that need pdf.js's character maps, standard font data, wasm decoders
+or colour profiles get them through `resources`, from URLs the host serves.
 
 ## Host Contract
 
