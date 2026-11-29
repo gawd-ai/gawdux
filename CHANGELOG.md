@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.49.1 - a rail row keeps its height
+
+### Fixed
+
+- A root item of the side rail (`AppSidebar`) draws its label on one line.
+  A label of two or more words wrapped as the rail narrowed, so its row grew
+  while the rail was collapsed and every row below it moved down, then back
+  on expand. The label now takes the same one-line shape a group's label
+  has: it shrinks with the rail and ends in an ellipsis, so a row is as tall
+  collapsed as expanded, and a label too long for the expanded rail is cut
+  with an ellipsis inside the rail in place of a second line. A host that
+  kept rail labels on one line with a rule of its own removes that rule.
+- `tests/rail-rows.geometry.test.ts` measures it in Chromium at 1440: every
+  row's place and height before the rail collapses, collapsed and expanded
+  again, and each label on one line with the long one cut inside the rail
+  (two tests shown failing first without the change);
+  `tests/AppSidebarRootLabel.test.ts` holds the label's classes.
+
 ## 0.49.0 - a PDF viewer
 
 ### Added

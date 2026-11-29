@@ -684,9 +684,13 @@ button, where the actions live, what wraps) is held by review.
 - In a collapsed sidebar, groups open on click only. Hover does not open a
   flyout. Only one flyout is open at a time. Opening another group, a press
   outside, Escape or a route change closes it.
+- A rail row's label is one line. A label too long for the rail ends in an
+  ellipsis, and a row is as tall collapsed as expanded, so no row moves when
+  the rail's width changes.
 
 Owner: `resolveRailPlace` (`tests/shell-rail-place.test.ts`,
-`tests/shell-rail-trail.test.ts`) and `AppSidebar`, for its flyouts.
+`tests/shell-rail-trail.test.ts`) and `AppSidebar`, for its flyouts and its
+rows (`tests/rail-rows.geometry.test.ts`).
 
 ## Small sets: a list with its detail in place
 

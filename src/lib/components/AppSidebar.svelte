@@ -46,6 +46,12 @@
 	// paint, no flash. When `initialOpen` is undefined we fall back to the
 	// legacy onMount-localStorage path, which means a brief moment where
 	// the sidebar is hidden until ready=true.
+	/**
+	 * A root item's label: flowbite's span, one line that shrinks with the rail
+	 * and ends in an ellipsis, as a group's label is (SidebarDropdownGroup).
+	 */
+	const ROW_LABEL_CLASS = 'flex-1 min-w-0 ms-3 whitespace-nowrap overflow-hidden text-ellipsis';
+
 	let ready = $state(untrack(() => initialOpen !== undefined));
 	let sidebarOpen = $state(untrack(() => initialOpen ?? !(config.defaultCollapsed ?? false)));
 
@@ -392,9 +398,14 @@
 						{#if entry.kind === 'item'}
 							{@const item = entry.item}
 							{@const isActive = !!activeItemHref && item.href === activeItemHref}
+							<!-- The label is one line that shrinks with the rail and ends in
+							     an ellipsis (ROW_LABEL_CLASS): a label of several words never
+							     wraps, so the row is as tall collapsed as expanded and no row
+							     below it moves when the rail's width changes. -->
 							<SidebarItem
 								href={item.href}
 								label={item.label}
+								spanClass={ROW_LABEL_CLASS}
 								class={isActive ? 'bg-gray-100 dark:bg-gray-700' : ''}
 							>
 								<svelte:fragment slot="icon">
