@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.50.1 - a quick signature from the keyboard
+
+### Fixed
+
+- A quick signature (`SignatureCommandSurface` with `quick`) is signed from
+  the keyboard. When the panel opens, focus goes to Sign in the command bar,
+  or to the reason when one is required; the drawer's own focus looked only
+  inside the drawer, which holds no field, so focus went nowhere. Enter signs
+  a panel with no field, unless it is pressed on a control that answers Enter
+  itself (Sign, Cancel, a link). After a refusal focus returns to the same
+  place. The confirm carries `data-confirm-for` with the panel's id in quick
+  mode only. Without `quick` nothing changes.
+- `tests/SignatureCommandSurface.test.ts` holds focus on Sign and on the
+  reason, Enter signing once and not on Cancel, and focus back on Sign after
+  a refusal (two tests shown failing first without the change).
+
 ## 0.50.0 - a quick signature
 
 ### Added

@@ -148,11 +148,27 @@
 	// is drawn on focus) and a retry is one keystroke away.
 	$effect(() => {
 		const nowBusy = busy;
-		if (open && wasBusy && !nowBusy && error !== null && !quick)
-			void tick().then(() => passwordField()?.focus());
+		if (open && wasBusy && !nowBusy && error !== null)
+			void tick().then(() => (quick ? quickTarget() : passwordField())?.focus());
 		wasBusy = nowBusy;
 	});
 
+	/**
+	 * Where focus goes in a quick signature: the reason when one is asked,
+	 * else the confirm in the bar (the drawer holds no field, and its own
+	 * focus looks only inside itself).
+	 */
+	function quickTarget(): HTMLElement | null {
+		if (asksReason) return document.getElementById(reasonId);
+		return document.querySelector<HTMLElement>(`button[data-confirm-for="${componentId}"]`);
+	}
+	// On open, a quick signature puts focus on its target once the bar has drawn the pair.
+	let quickWasOpen = false;
+	$effect(() => {
+		const nowOpen = open && quick;
+		if (nowOpen && !quickWasOpen) void tick().then(() => tick()).then(() => quickTarget()?.focus());
+		quickWasOpen = nowOpen;
+	});
 	function passwordField(): HTMLInputElement | null {
 		return document.getElementById(passwordId) as HTMLInputElement | null;
 	}
@@ -163,6 +179,19 @@
 	$effect(() => {
 		if (!open) return;
 		const onEscape = (event: KeyboardEvent) => {
+			// A quick signature with no field signs on Enter, unless the key is on a
+			// control that answers Enter itself (the confirm, Cancel, a link).
+			if (
+				event.key === 'Enter' &&
+				!event.isComposing &&
+				quick &&
+				!asksReason &&
+				!(event.target instanceof Element && event.target.closest('button, a, input, select, textarea'))
+			) {
+				event.preventDefault();
+				submit();
+				return;
+			}
 			if (event.key !== 'Escape' || event.isComposing) return;
 			event.preventDefault();
 			event.stopImmediatePropagation();
@@ -308,6 +337,7 @@
 		disabled={confirmDisabled || !canSubmit}
 		discards={trimmed.length > 0}
 		describedBy={messageId}
+		confirmFor={quick ? componentId : undefined}
 		onact={submit}
 		oncancel={close}
 	/>

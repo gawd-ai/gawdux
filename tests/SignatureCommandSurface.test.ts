@@ -341,6 +341,64 @@ describe('the one sign drawer', () => {
 		expect(cancel().getAttribute('data-discards')).toBe('false');
 	});
 
+	it('puts focus on Sign when a quick panel with no field opens, and signs on Enter', async () => {
+		const props = render({ quick: true, reasonMin: 0 });
+		await new Promise((resolve) => setTimeout(resolve, 0));
+		flushSync();
+		expect(document.activeElement).toBe(confirm());
+		// Enter on the drawer's text signs; Enter on a button is left to the button.
+		drawer()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+		flushSync();
+		expect(props.onconfirm).toHaveBeenCalledTimes(1);
+		cancel().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+		flushSync();
+		expect(props.onconfirm).toHaveBeenCalledTimes(1);
+	});
+
+	it('puts focus on the reason when a quick panel asks one, and Enter does not sign past it', async () => {
+		const props = render({ quick: true, reasonMin: 10 });
+		await new Promise((resolve) => setTimeout(resolve, 0));
+		flushSync();
+		expect(document.activeElement).toBe(reason());
+		drawer()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+		flushSync();
+		expect(props.onconfirm).not.toHaveBeenCalled();
+	});
+
+	it('returns focus to Sign after a quick signature is refused', async () => {
+		const { createClassComponent } = await import('svelte/legacy');
+		const { tick } = await import('svelte');
+		const surface = createClassComponent({
+			component: SignatureCommandSurface,
+			target: document.body,
+			props: {
+				open: true,
+				quick: true,
+				reasonMin: 0,
+				title: 'Sign decisions',
+				statement: 'You sign the decision on 1 item.',
+				signer,
+				confirmLabel: 'Sign',
+				onclose: vi.fn(),
+				onconfirm: vi.fn()
+			}
+		}) as unknown as { $set(props: Record<string, unknown>): void; $destroy(): void };
+		try {
+			flushSync();
+			await new Promise((resolve) => setTimeout(resolve, 0));
+			// The confirm is disabled while the signature runs, which drops its focus.
+			(document.activeElement as HTMLElement | null)?.blur();
+			surface.$set({ busy: true });
+			flushSync();
+			surface.$set({ busy: false, error: 'The decision changed. Review it again.' });
+			flushSync();
+			await tick();
+			expect(document.activeElement).toBe(confirm());
+		} finally {
+			surface.$destroy();
+		}
+	});
+
 	it('still asks a required reason for a quick signature, with its rule, and no password', () => {
 		const props = render({ quick: true, reasonMin: 10 });
 		expect(password()).toBeNull();
