@@ -39,6 +39,14 @@ type $$ComponentProps = {
      * approval's revision.
      */
     fields?: Snippet | undefined;
+    /**
+     * A quick signature: the signer is the signed-in person and no password
+     * is asked. The drawer is the confirmation: the statement, what follows
+     * and who signs, then the confirm. A reason is asked only when one is
+     * required (`reasonMin` above 0); an optional reason is not drawn.
+     * `onconfirm` is given an empty password.
+     */
+    quick?: boolean;
     onclose: () => void;
     onconfirm: (input: {
         password: string;

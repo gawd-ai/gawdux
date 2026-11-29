@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.50.0 - a quick signature
+
+### Added
+
+- `SignatureCommandSurface` (`gawdux/validation`) takes `quick`: a quick
+  signature asks no password. The signer is the signed-in person, and the
+  drawer is the confirmation alone: the statement, what follows and who
+  signs, then Cancel and the confirm in the command bar. A reason is asked
+  only when one is required (`reasonMin` above 0); an optional reason is not
+  drawn, so the drawer then holds no field. `onconfirm` is given an empty
+  password. The confirm is ready at once, a refusal shows in the drawer, and
+  Escape, the busy state and `confirmDisabled` behave as before. Without
+  `quick` nothing changes. The host decides which decisions may be signed
+  that way and records in its signature service that the signer was known
+  by their session.
+- `tests/SignatureCommandSurface.test.ts` holds it: no password and no
+  username field, no field at all with an optional reason, the confirm ready
+  and handing over an empty password, a required reason still asked with its
+  rule, and a refusal shown in the open drawer.
+
 ## 0.49.1 - a rail row keeps its height
 
 ### Fixed

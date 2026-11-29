@@ -597,7 +597,12 @@ A decision that takes words or fields opens the same way, through
 `SignatureCommandSurface` (`gawdux/validation`): the statement, what
 follows, the signer, the password and the reason with its rule. A refusal
 returns focus to the password. Escape closes the drawer and nothing behind
-it. The password and the reason clear on every close.
+it. The password and the reason clear on every close. A quick signature
+(`quick`) asks no password: the signer is the signed-in person, and the
+drawer is the confirmation alone, the statement, what follows and who signs,
+with a reason only when one is required. The host decides which decisions
+may be signed that way, and its signature service records that the signer
+was known by their session.
 
 The drawer and the bar read as one surface that opened up out of the bar:
 the drawer stands on the bar's own surface (`--gawdux-command-surface`), the

@@ -1100,6 +1100,12 @@ and evidence links.
   It hands the password and the reason to `onconfirm`; the host's signature
   service checks the password and records the signature, and a refused
   password (`errorReason` "password_incorrect") marks the field.
+  With `quick` it asks no password: the signer is the signed-in person, the
+  drawer is the confirmation alone (the statement, what follows, who signs,
+  and a reason only when `reasonMin` is above 0), and `onconfirm` is given an
+  empty password. The host chooses which decisions are signed that way and
+  records in its signature service that the signer was known by their
+  session.
 
 A runnable synthetic protocol preview is provided by the platform reference app.
 The components do not infer permission from a displayed status or sign a record.

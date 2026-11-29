@@ -17,6 +17,12 @@
 	drawer, which stays open, and returns focus to the password; a refused
 	password (`errorReason` "password_incorrect") marks the field.
 
+	A quick signature (`quick`) asks no password: the signer is the signed-in
+	person, and the host's signature service records that the signer was
+	known by their session. The drawer is then the confirmation alone, the
+	statement, what follows and who signs, with a reason only when one is
+	required. The host chooses which decisions may be signed that way.
+
 	Escape closes the drawer and nothing else, and does nothing while a write
 	is in flight. A result the page could not confirm holds the confirm only
 	(`confirmDisabled`), so the drawer still closes. The password and the
@@ -44,6 +50,7 @@
 		error = null,
 		errorReason = null,
 		fields,
+		quick = false,
 		onclose,
 		onconfirm
 	}: {
@@ -83,6 +90,14 @@
 		 * approval's revision.
 		 */
 		fields?: Snippet | undefined;
+		/**
+		 * A quick signature: the signer is the signed-in person and no password
+		 * is asked. The drawer is the confirmation: the statement, what follows
+		 * and who signs, then the confirm. A reason is asked only when one is
+		 * required (`reasonMin` above 0); an optional reason is not drawn.
+		 * `onconfirm` is given an empty password.
+		 */
+		quick?: boolean;
 		onclose: () => void;
 		onconfirm: (input: { password: string; reason: string }) => void;
 	} = $props();
@@ -102,7 +117,8 @@
 
 	const trimmed = $derived(reason.trim());
 	const reasonOk = $derived(trimmed.length >= reasonMin);
-	const canSubmit = $derived(password.length > 0 && reasonOk);
+	const asksReason = $derived(!quick || reasonMin > 0);
+	const canSubmit = $derived((quick || password.length > 0) && reasonOk);
 	// The rule is read before the button refuses: stated under the empty
 	// field, counted while the reason is too short. A one-character minimum is
 	// only "required", which the label's mark says to the eye and the field's
@@ -132,7 +148,7 @@
 	// is drawn on focus) and a retry is one keystroke away.
 	$effect(() => {
 		const nowBusy = busy;
-		if (open && wasBusy && !nowBusy && error !== null)
+		if (open && wasBusy && !nowBusy && error !== null && !quick)
 			void tick().then(() => passwordField()?.focus());
 		wasBusy = nowBusy;
 	});
@@ -162,7 +178,7 @@
 
 	function submit() {
 		if (busy || confirmDisabled || !canSubmit) return;
-		onconfirm({ password, reason: trimmed });
+		onconfirm({ password: quick ? '' : password, reason: asksReason ? trimmed : '' });
 	}
 
 	function onKeydown(event: KeyboardEvent) {
@@ -180,7 +196,7 @@
 	{busy}
 	labelledBy={titleId}
 	describedBy={messageId}
-	autoFocusSelector="input[name='signature-password']"
+	{...quick ? {} : { autoFocusSelector: "input[name='signature-password']" }}
 	maxHeight="32rem"
 	data-sign-drawer
 	onclose={close}
@@ -198,12 +214,14 @@
 		{#if error}
 			<p id={errorId} class="page-command-drawer-error" role="alert">{error}</p>
 		{/if}
+		{#if !quick || asksReason || fields}
 		<div class="mt-3 grid grid-cols-1 gap-3 text-left sm:grid-cols-2" data-sign-form>
 			{#if fields}
 				<div class="min-w-0 sm:col-span-2" data-sign-fields>
 					{@render fields()}
 				</div>
 			{/if}
+			{#if !quick}
 			<div class="min-w-0">
 				<label for={passwordId} class="form-label block text-xs">Password</label>
 				<!--
@@ -246,7 +264,9 @@
 					on:keydown={onKeydown}
 				/>
 			</div>
-			<div class="min-w-0">
+			{/if}
+			{#if asksReason}
+			<div class={quick ? 'min-w-0 sm:col-span-2' : 'min-w-0'}>
 				<label for={reasonId} class="form-label block text-xs">
 					{reasonLabel}
 					{#if reasonMin > 0}<span class="text-red-500" aria-hidden="true">*</span>{:else}<span
@@ -271,7 +291,9 @@
 					</p>
 				{/if}
 			</div>
+			{/if}
 		</div>
+		{/if}
 	</div>
 </CommandDrawer>
 

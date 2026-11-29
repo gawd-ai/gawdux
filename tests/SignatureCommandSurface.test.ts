@@ -321,6 +321,46 @@ describe('the one sign drawer', () => {
 		text: readFileSync(file, 'utf8')
 	}));
 
+	it('asks no password for a quick signature: the statement, what follows and the signer, then the confirm', () => {
+		const props = render({ quick: true, reasonMin: 0, confirmLabel: 'Sign decisions' });
+		expect(password()).toBeNull();
+		expect(document.querySelector('input[name="username"]')).toBeNull();
+		// An optional reason is not asked, so the drawer holds no field at all.
+		expect(reason()).toBeNull();
+		expect(document.querySelector('[data-sign-form]')).toBeNull();
+		expect(text()).toContain('You are about to sign step QA review on TRF-0007 with the meaning Approved.');
+		expect(text()).toContain('This is the last required signature: the record completes.');
+		expect(text()).toContain('Signing as Jane Doe · jane@example.test');
+		// The confirm is ready at once and hands over no password.
+		expect(confirm().disabled).toBe(false);
+		expect(confirm().textContent).toContain('Sign decisions');
+		confirm().click();
+		flushSync();
+		expect(props.onconfirm).toHaveBeenCalledWith({ password: '', reason: '' });
+		// Nothing was typed, so Cancel discards nothing.
+		expect(cancel().getAttribute('data-discards')).toBe('false');
+	});
+
+	it('still asks a required reason for a quick signature, with its rule, and no password', () => {
+		const props = render({ quick: true, reasonMin: 10 });
+		expect(password()).toBeNull();
+		expect(reason()).not.toBeNull();
+		expect(confirm().disabled).toBe(true);
+		expect(text()).toContain('At least 10 characters.');
+		type(reason(), 'Reviewed against the source.');
+		expect(confirm().disabled).toBe(false);
+		confirm().click();
+		flushSync();
+		expect(props.onconfirm).toHaveBeenCalledWith({ password: '', reason: 'Reviewed against the source.' });
+	});
+
+	it('shows a refusal of a quick signature in the drawer, which stays open', () => {
+		render({ quick: true, reasonMin: 0, error: 'The decision changed. Review it again.' });
+		expect(drawer()).not.toBeNull();
+		expect(document.querySelector('[role="alert"]')?.textContent).toContain('The decision changed. Review it again.');
+		expect(confirm().disabled).toBe(false);
+	});
+
 	it('is the only component with a signature-password input', () => {
 		expect(files.filter(({ text }) => /signature-password/.test(text)).map(({ rel }) => rel)).toEqual([
 			SURFACE
