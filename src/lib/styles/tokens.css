@@ -729,11 +729,13 @@
 	/* The rail row (saved views) sits above the filter fields as its own
 	   block, so a long pill strip scrolls inside it instead of wrapping the
 	   field row. A rail with nothing drawn in it (a choice of one) takes no
-	   room: the filter row stands on the inset as it does with no rail. */
+	   room: the filter row stands on the inset as it does with no rail. Only
+	   hidden elements count as nothing too: a host may keep its save and
+	   delete forms (`<form hidden>`) beside the rail in the slot. */
 	.filter-bar-rail {
 		@apply min-w-0;
 	}
-	.filter-bar-rail:not(:has(*)) {
+	.filter-bar-rail:not(:has(> :not([hidden]))) {
 		display: none;
 	}
 

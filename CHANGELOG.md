@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.50.3 - a saved-views rail that draws nothing takes no room
+
+### Fixed
+
+- A list's filter bar whose rail slot holds only hidden elements takes no
+  room for the rail: the filter row stands on the bar's inset as it does with
+  no rail. A host that keeps its save and delete forms (`<form hidden>`)
+  beside `SavedViewsRail` in the slot drew the rail row as an empty block
+  while the rail showed nothing (no saved view and the default query), and
+  the filter row stood 16px lower than on a list with no rail, an uneven gap
+  above the filters on every such list. `.filter-bar-rail` is hidden when it
+  has no child that is not `[hidden]`. A rail that draws its pills stands
+  above the row as before. `tests/filter-bar-rail.geometry.test.ts` measures
+  the row's offset in Chromium at 1440 with no rail, a rail of hidden forms
+  and a drawn rail (the hidden case shown failing first without the change).
+
 ## 0.50.2 - a page on the scaffold's surface scrolls
 
 ### Fixed

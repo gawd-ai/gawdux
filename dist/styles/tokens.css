@@ -543,7 +543,7 @@
   .filter-bar-rail {
     min-width: calc(var(--spacing) * 0);
   }
-  .filter-bar-rail:not(:has(*)) {
+  .filter-bar-rail:not(:has(> :not([hidden]))) {
     display: none;
   }
   .filter-row {
