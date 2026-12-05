@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.50.2 - a page on the scaffold's surface scrolls
+
+### Fixed
+
+- A page that stacks its own content on `EditablePageScaffold`'s `surface`
+  scrolls when the content is taller than the frame. The surface's panel
+  (`.page-fill`) is sized to the frame and hides what overflows it, and the
+  body inside it had no scroller, so the content was cut off at the command
+  bar: no scrollbar, and the last cards could not be reached. The body
+  (`.editable-page-body`) is now the page's one scroller. Content that fills
+  the height (a list, two panes, a reader) is never taller than the body and
+  scrolls in its own frame, so the body draws no second scrollbar for it.
+- `tests/scaffold-scroll.geometry.test.ts` measures both in Chromium at 1440
+  and 390: stacked cards taller than the frame scroll in the body, the last
+  card reaching the command bar, with the panel and the frame not scrolling;
+  content that fills the height leaves the body with nothing to scroll (the
+  stacked-cards tests shown failing first without the change). The README's
+  content inset section says where the page scrolls.
+
 ## 0.50.1 - a quick signature from the keyboard
 
 ### Fixed

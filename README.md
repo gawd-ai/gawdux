@@ -172,7 +172,10 @@ card is `.master-detail-card`, capped by `--gawdux-panel-wide-max-width` like
 `.panel-col-wide`. A fill tab whose content
 scrolls is `<TabFillPanel scroll>`: the panel becomes the one scroller, spans
 its host's padding box and pads itself with the same knob, so the scrollbar
-sits at the panel's edge. A list's toolbar (`FilterBar`, which `ListSurface`
+sits at the panel's edge. `EditablePageScaffold`'s body is also the page's
+scroller: a page that stacks its own cards on the scaffold's `surface` scrolls
+there when they are taller than the frame, and content that fills the height
+scrolls itself, so the body draws no second bar. A list's toolbar (`FilterBar`, which `ListSurface`
 draws at the top of every list's surface: the saved views rail and the filter
 row) takes the knob at its top and its sides, so its first control stands as
 far below the surface's top as in from its side.

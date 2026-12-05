@@ -140,12 +140,19 @@
 	   because none of them chooses. The inset is on the body, not the panel,
 	   so the feedback strip above it runs edge to edge like the tab strip and
 	   the filter bar do. A MasterDetailShell inside the body adds no inset of
-	   its own. */
+	   its own.
+	   The body is also the page's scroller. The panel around it (.page-fill)
+	   is sized to the frame and hides what overflows it, so a body taller
+	   than the frame scrolls here or is cut off at the command bar with no
+	   way to reach it. Content that fills the height (a list, two panes, a
+	   PDF) is never taller than the body and scrolls in its own frame, so
+	   this one draws no second scrollbar for it. */
 	.editable-page-body {
 		display: flex;
 		flex-direction: column;
 		flex: 1 1 auto;
 		min-height: 0;
+		overflow: auto;
 		padding: var(--gawdux-page-inset, 1rem);
 	}
 	.editable-page-body--panes {
