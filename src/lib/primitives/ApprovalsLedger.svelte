@@ -3,7 +3,8 @@
     "Quality · Jane Roe (jane@site) · Approved · 2026-10-21 14:03:11 EDT", then
     "Also signed Supplier" and the host's marks ("Also corrected this record"),
     or the role and why it is not signed yet. Each part is a run of its own: a
-    row wraps between its parts, never inside its moment. Under the rows: the integrity
+    row wraps between its parts, never inside one that fits on a line, and
+    never inside its moment. Under the rows: the integrity
     sentence, what the version was approved with, and a disclosure opening
     every signature, withdrawn ones kept. The host composes every word; this
     draws them, each moment at the zone it is given, named.
@@ -52,14 +53,19 @@
 			{#each ledger.rows as row (row.stepCode)}
 				<li data-ledger-row data-step={row.stepCode} data-state={row.state} class={tone(row)}>
 					<!-- The row's parts, each a run of its own: the row wraps between
-					     them, never inside the moment, and each separator stays with
-					     the part before it (LEDGER_PART_SEPARATOR). Every mark is a
-					     part of kind marks, so a part is keyed by its place. -->
+					     them, never inside one. Each part is an inline block, so a part
+					     that fits on a line moves to the next line whole; one longer
+					     than a line wraps inside the column; the moment never breaks.
+					     Each separator stays with the part before it
+					     (LEDGER_PART_SEPARATOR). Every mark is a part of kind marks, so
+					     a part is keyed by its place. -->
 					{#each ledgerRowParts(row, stamp) as part, index (`${index}:${part.kind}`)}{index > 0
 							? LEDGER_PART_SEPARATOR
 							: ''}<span
 							data-ledger-part={part.kind}
-							class={part.kind === 'at' ? 'whitespace-nowrap' : undefined}>{part.text}</span
+							class={part.kind === 'at'
+								? 'inline-block whitespace-nowrap'
+								: 'inline-block max-w-full'}>{part.text}</span
 						>{/each}
 					{#if row.state === 'signed' && row.reason}
 						<span class="block text-xs italic text-gray-500 dark:text-gray-400">{row.reason}</span>

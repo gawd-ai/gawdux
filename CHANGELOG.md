@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.50.3 - a ledger row wraps between its parts
+
+### Fixed
+
+- A row of `ApprovalsLedger` wraps between its parts, never inside one. Only
+  the moment was kept whole, so in a narrow column a part broke across lines:
+  a signer's name and address, "Also signed ...", or a host's mark ("Also
+  corrected this" over "record"). Each part is now an inline block: a part
+  that fits on a line moves to the next line whole, one longer than a line
+  still wraps inside the column, and the moment never breaks.
+- `tests/ledger-wrap.geometry.test.ts` measures a signed row with two marks in
+  Chromium at 240, 300 and 360 px: every part that fits on a line is on one
+  line, and nothing leaves the column (shown failing first without the change).
+
 ## 0.50.2 - a page on the scaffold's surface scrolls
 
 ### Fixed
