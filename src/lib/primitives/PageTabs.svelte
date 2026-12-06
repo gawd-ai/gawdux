@@ -17,6 +17,7 @@
 	import PageStatusOutlet from './PageStatusOutlet.svelte';
 	import { scrollEdges } from './scroll-edges';
 	import { fitLabels } from './fit-labels';
+	import { openTabInView } from './open-tab-in-view';
 	export let className: string = 'w-full tabs-underline tabs-stick';
 	export let contentClass: string = 'tab-content scroll-surface !mt-0';
 	export let shellClass: string = 'page-tabs-shell';
@@ -57,10 +58,11 @@
 
 	/* The strip and the status after it: the strip shows its tabs' labels
 	   while they fit its box and each tab's icon alone when they do not
-	   (fitLabels), fades where more of its tabs lie (scrollEdges), and ends
-	   where the status begins, which stands as tall as the strip beside it
-	   (tokens.css, "The page's status after its tab strip"), so a tab's label
-	   is never under the status. */
+	   (fitLabels), fades where more of its tabs lie (scrollEdges), keeps its
+	   open tab in view (openTabInView), and ends where the status begins,
+	   which stands as tall as the strip beside it (tokens.css, "The page's
+	   status after its tab strip"), so a tab's label is never under the
+	   status. */
 	function stripChrome(node: HTMLElement) {
 		const strip = node.querySelector<HTMLElement>(':scope > .page-tabs-list');
 		const labels = strip ? fitLabels(strip) : null;
@@ -95,8 +97,12 @@
 		changed?.observe(node, { childList: true });
 		watch();
 		measure();
+		// Once the strip has its width beside the status: the first paint
+		// shows the open tab.
+		const open = strip ? openTabInView(strip) : null;
 		return {
 			destroy() {
+				open?.destroy();
 				labels?.destroy();
 				edges?.destroy();
 				sized?.disconnect();

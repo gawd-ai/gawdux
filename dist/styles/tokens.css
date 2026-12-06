@@ -1641,6 +1641,9 @@ div.inline-flex.items-center.justify-center.font-medium {
   border-start-end-radius: inherit;
   background-color: var(--gawdux-surface-card);
 }
+.gawdux-page-tabs:has(> .page-tabs-list[data-scroll-fade]) > .page-tabs-status {
+  padding-inline-start: 1rem;
+}
 .gawdux-icon {
   flex: none;
   width: var(--gawdux-icon-size);

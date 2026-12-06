@@ -2235,6 +2235,14 @@ div.inline-flex.items-center.justify-center.font-medium {
 	border-start-end-radius: inherit;
 	background-color: var(--gawdux-surface-card);
 }
+/* While the strip scrolls, the status keeps a space of its own before it:
+   it stands 1rem past the strip's end in place of 0.5rem, twice a tab's
+   gap, so a tab cut at the strip's end fades out inside the strip, clear of
+   the chip, and never reads as passing under it. A strip that shows all its
+   tabs keeps the room it had, so whether its labels fit does not change. */
+.gawdux-page-tabs:has(> .page-tabs-list[data-scroll-fade]) > .page-tabs-status {
+	padding-inline-start: 1rem;
+}
 
 /* ---------- The house icon ----------
    One size for an icon a control shows in a header, a tab strip or a rail
