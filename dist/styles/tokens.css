@@ -1058,6 +1058,10 @@ div.inline-flex.items-center.justify-center.font-medium {
 	.cmd-bar-zone > a {
     min-inline-size: 44px;
   }
+  .cmd-bar-zone > :is(button, a) {
+    min-height: 44px !important;
+    min-width: 44px !important;
+  }
   input.form-input,
 	select.form-input {
     height: 44px !important;

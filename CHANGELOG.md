@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.50.6 - a bar action is a 44px target on a touch pointer
+
+### Fixed
+
+- Every act in the command bar is a 44px target on a touch pointer at or
+  below 1024px. The bar's skin holds its acts at 2.25rem with `!important`
+  (`.cmd-bar-zone > :is(button, a)`), which beat the touch rule's 44px, so
+  on a phone every act in every bar was 36px tall, and an act holding a small
+  glyph alone 42px wide. The touch rule now raises the zone's own acts to
+  44px tall and wide the same way. With a mouse nothing changes: the acts
+  keep the bar's 36px height at every width. The pagination's chevrons are
+  the pill's, not acts, and keep their size; the bar grows with its acts (a
+  min-height), and the zones do not scroll at that width, so nothing is cut.
+- `tests/command-bar-touch.geometry.test.ts` measures a bar holding a button
+  and a link in each zone (Flowbite's and plain ones, a glyph alone) in
+  Chromium on a touch pointer at 360, 390 and 900: every act at least 44px
+  tall and wide, whole inside its zone and the bar with its focus ring, and
+  with a mouse at 390 and 1440: every act 36px tall (the touch tests shown
+  failing first without the change).
+
 ## 0.50.5 - a ledger row wraps between its parts
 
 ### Fixed

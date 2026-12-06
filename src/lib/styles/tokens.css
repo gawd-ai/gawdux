@@ -1461,6 +1461,14 @@ div.inline-flex.items-center.justify-center.font-medium {
 		min-inline-size: 44px;
 	}
 
+	/* The bar's acts too: its skin holds them at 2.25rem with !important,
+	   above the rules here, so they are raised the same way. Only the
+	   zone's own acts; the pagination's chevrons are the pill's. */
+	.cmd-bar-zone > :is(button, a) {
+		min-height: 44px !important;
+		min-width: 44px !important;
+	}
+
 	input.form-input,
 	select.form-input {
 		height: 44px !important;

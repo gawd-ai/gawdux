@@ -733,6 +733,10 @@ instance.
 <PageFrame {bar}>{@render children()}</PageFrame>
 ```
 
+Each act a zone holds itself (a button or a link) is the bar's 36px height
+with a mouse and a 44px target on a touch pointer at or below 1024px
+(tokens.css); the pagination's chevrons are the pill's.
+
 ### A register's phone sort
 
 At or below the compact width a register's rows read as cards and its
