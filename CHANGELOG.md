@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.50.3 - a ledger row wraps between its parts
+## 0.50.5 - a ledger row wraps between its parts
 
 ### Fixed
 
@@ -13,6 +13,62 @@
 - `tests/ledger-wrap.geometry.test.ts` measures a signed row with two marks in
   Chromium at 240, 300 and 360 px: every part that fits on a line is on one
   line, and nothing leaves the column (shown failing first without the change).
+
+## 0.50.4 - a page's tab strip on a phone shows its open tab, clear of the status
+
+### Fixed
+
+- `PageTabs` keeps its open tab in view on a strip that scrolls. A page
+  that opened on a tab past the ones that fit (a link to its seventh tab at
+  390) drew the strip scrolled to its start, the open tab out of sight, so
+  the reader could not see which tab was open. The open tab now stands
+  whole in the strip, clear of its fades: as the strip mounts, at once and
+  with no animation, so the first paint shows it; when the open tab changes
+  (a press, a link, the address), with a smooth scroll unless the reader
+  prefers reduced motion; and a tab the keyboard focuses, which the browser
+  left under the fade when it was inside the strip. The focus moves from tab
+  to tab and the arrow keys behave as before. While the reader has not
+  scrolled the strip by hand, a change of its width (the status arriving, a
+  font) keeps the open tab in view. Only the strip scrolls, never the page,
+  and a strip that shows all its tabs never moves. On a strip that snaps its
+  tabs, the scroll ends on one of its rest positions, so the snap never puts
+  the tab back under a fade.
+- The page's status after the strip keeps a space of its own while the strip
+  scrolls: it stands 1rem past the strip's end (0.5rem before). The strip
+  ended flush with the status, 8px from the chip, so a tab cut at its end
+  (the sixth tab's icon beside a short chip) read as running under the chip.
+  The tab now fades out inside the strip, 16px clear of it. A strip that
+  shows all its tabs keeps the room it had, so whether its labels fit does
+  not change (at 1440 nothing moves).
+- `tests/page-tabs-strip.geometry.test.ts` measures eight tabs and a
+  trailing chip in Chromium at 390, 360 and 1440: no tab drawn over the
+  chip, which stands 1rem past the strip on a phone; the open tab (first,
+  middle, last) whole and clear of the fades from the first paint and
+  staying there; the open tab changing there and back, and at once with
+  reduced motion; the focus walked across every tab and back with each
+  focused tab in view and the open tab unchanged; every tab a 44px target;
+  nothing scrolling the page sideways; and at 1440 every label shown, the
+  strip not scrolling and its room beside the status unchanged. The ten
+  phone tests are shown failing first without the change; the three at 1440
+  hold before and after. `tests/open-tab-in-view.test.ts` holds the
+  arithmetic (`revealLeft`). The rulebook's Tabs section says the rule and
+  names its owner.
+
+## 0.50.3 - a saved-views rail that draws nothing takes no room
+
+### Fixed
+
+- A list's filter bar whose rail slot holds only hidden elements takes no
+  room for the rail: the filter row stands on the bar's inset as it does with
+  no rail. A host that keeps its save and delete forms (`<form hidden>`)
+  beside `SavedViewsRail` in the slot drew the rail row as an empty block
+  while the rail showed nothing (no saved view and the default query), and
+  the filter row stood 16px lower than on a list with no rail, an uneven gap
+  above the filters on every such list. `.filter-bar-rail` is hidden when it
+  has no child that is not `[hidden]`. A rail that draws its pills stands
+  above the row as before. `tests/filter-bar-rail.geometry.test.ts` measures
+  the row's offset in Chromium at 1440 with no rail, a rail of hidden forms
+  and a drawn rail (the hidden case shown failing first without the change).
 
 ## 0.50.2 - a page on the scaffold's surface scrolls
 

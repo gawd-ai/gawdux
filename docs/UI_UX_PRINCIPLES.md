@@ -441,6 +441,23 @@ shows all of itself carries no fade, and no strip draws a mark of its own.
 Owner: `scrollEdges` and `.gawdux-scroll-fade` (`tests/scroll-edges.test.ts`).
 A mark a strip draws of its own is held by review.
 
+### A strip that scrolls shows its open tab
+
+A strip that scrolls keeps its open tab whole in view, clear of the fades
+at its edges: as the page opens on it, at once, so the first paint shows
+it; when the open tab changes, with a smooth scroll unless the reader
+prefers reduced motion; and a tab the keyboard focuses. It scrolls the
+strip alone, never the page, and a strip that shows all its tabs never
+moves.
+
+The page's status after the strip keeps a space of its own: while the strip
+scrolls, the status stands 1rem past the strip's end, so a tab cut there
+fades out inside the strip and never reads as passing under the status. A
+strip that shows all its tabs keeps the room it had beside the status.
+
+Owner: `PageTabs` (`tests/page-tabs-strip.geometry.test.ts`,
+`tests/open-tab-in-view.test.ts`).
+
 ## The header
 
 Above 1024px the trail (`Breadcrumbs`) is one line and never clips a crumb.

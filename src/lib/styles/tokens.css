@@ -729,11 +729,13 @@
 	/* The rail row (saved views) sits above the filter fields as its own
 	   block, so a long pill strip scrolls inside it instead of wrapping the
 	   field row. A rail with nothing drawn in it (a choice of one) takes no
-	   room: the filter row stands on the inset as it does with no rail. */
+	   room: the filter row stands on the inset as it does with no rail. Only
+	   hidden elements count as nothing too: a host may keep its save and
+	   delete forms (`<form hidden>`) beside the rail in the slot. */
 	.filter-bar-rail {
 		@apply min-w-0;
 	}
-	.filter-bar-rail:not(:has(*)) {
+	.filter-bar-rail:not(:has(> :not([hidden]))) {
 		display: none;
 	}
 
@@ -2232,6 +2234,14 @@ div.inline-flex.items-center.justify-center.font-medium {
 	border-bottom: 1px solid var(--gawdux-border);
 	border-start-end-radius: inherit;
 	background-color: var(--gawdux-surface-card);
+}
+/* While the strip scrolls, the status keeps a space of its own before it:
+   it stands 1rem past the strip's end in place of 0.5rem, twice a tab's
+   gap, so a tab cut at the strip's end fades out inside the strip, clear of
+   the chip, and never reads as passing under it. A strip that shows all its
+   tabs keeps the room it had, so whether its labels fit does not change. */
+.gawdux-page-tabs:has(> .page-tabs-list[data-scroll-fade]) > .page-tabs-status {
+	padding-inline-start: 1rem;
 }
 
 /* ---------- The house icon ----------

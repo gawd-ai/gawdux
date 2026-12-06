@@ -543,7 +543,7 @@
   .filter-bar-rail {
     min-width: calc(var(--spacing) * 0);
   }
-  .filter-bar-rail:not(:has(*)) {
+  .filter-bar-rail:not(:has(> :not([hidden]))) {
     display: none;
   }
   .filter-row {
@@ -1640,6 +1640,9 @@ div.inline-flex.items-center.justify-center.font-medium {
   border-bottom: 1px solid var(--gawdux-border);
   border-start-end-radius: inherit;
   background-color: var(--gawdux-surface-card);
+}
+.gawdux-page-tabs:has(> .page-tabs-list[data-scroll-fade]) > .page-tabs-status {
+  padding-inline-start: 1rem;
 }
 .gawdux-icon {
   flex: none;
