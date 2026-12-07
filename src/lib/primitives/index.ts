@@ -44,6 +44,8 @@ export { dataTableAlignClass, isRowClickTarget } from './data-table';
 export type { DataTableColumn, DataTableSortDirection } from './data-table';
 export { default as EditablePageScaffold } from './EditablePageScaffold.svelte';
 export { default as EmptyStateRow } from './EmptyStateRow.svelte';
+export { default as EmptyValue } from './EmptyValue.svelte';
+export { isEmptyValueMark } from './empty-value';
 export { default as FilterBar } from './FilterBar.svelte';
 export { default as FilterPillRow } from './FilterPillRow.svelte';
 export { filterPillClass } from './FilterPillRow.svelte';

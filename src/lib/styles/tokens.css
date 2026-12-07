@@ -74,6 +74,9 @@
 	--gawdux-text-error: var(--color-red-700);
 	--gawdux-text-success: var(--color-green-600);
 	--gawdux-text-accent: var(--color-blue-600);
+	/* An empty value's mark (EmptyValue, "An empty value"): muted, gray-300
+	   (gray-600 in dark). */
+	--gawdux-text-empty: rgb(209 213 219);
 	/* Borders */
 	--gawdux-border: var(--color-gray-200);
 	--gawdux-table-separator: rgb(229 231 235 / 0.68);
@@ -211,6 +214,7 @@
 	--gawdux-text-error: var(--color-red-300);
 	--gawdux-text-success: var(--color-green-400);
 	--gawdux-text-accent: var(--color-blue-400);
+	--gawdux-text-empty: rgb(75 85 99);
 	--gawdux-border: var(--color-gray-700);
 	--gawdux-table-separator: rgb(75 85 99 / 0.34);
 	--gawdux-border-input: var(--color-gray-700);
@@ -328,6 +332,31 @@
 		/* A long unbroken value (an email, a MAC, a hash) wraps inside its
 		   column instead of running into the next one. */
 		overflow-wrap: anywhere;
+	}
+
+	/* An empty value (EmptyValue): the placeholder a host draws where a value
+	   is missing, one way everywhere, in a register's cell, a phone card, a
+	   field or a sentence. Drawn as a short rule one em wide in the muted ink
+	   (--gawdux-text-empty) at the middle of the text's x-height (the box is
+	   one ex tall, aligned middle), so it sits the same in the body's face
+	   and a readout's monospace face, where a dash glyph is narrower and
+	   sits low and read as an underscore. The host's mark stays in the text,
+	   unpainted, for a copy and a screen reader; with forced colours the
+	   rule is not drawn and the mark is, in the forced ink. */
+	.gawdux-empty-value {
+		display: inline-block;
+		width: 1em;
+		height: 1ex;
+		overflow: hidden;
+		vertical-align: middle;
+		color: transparent;
+		background: linear-gradient(var(--gawdux-text-empty), var(--gawdux-text-empty)) center / 100%
+			max(1px, 0.0625em) no-repeat;
+	}
+	@media (forced-colors: active) {
+		.gawdux-empty-value {
+			background: none;
+		}
 	}
 
 	/* Ensure labels inside the Toggle wrapper use the themed text in dark mode */
