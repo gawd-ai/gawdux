@@ -10,6 +10,7 @@
 	import type { ListPagination } from './list-pagination';
 	import type { ListSort } from './list-query';
 	import { createEventDispatcher } from 'svelte';
+	import { scrollEdges } from './scroll-edges';
 
 	export let mode: 'page' | 'tab' | 'embedded' = 'page';
 	/** Whether the list draws a card. A page's list never does: it is the page
@@ -149,7 +150,9 @@
 			{noticeTone}
 			ondismiss={() => dispatch('dismiss')}
 		/>
-		<div class={scrollClass}>
+		<!-- The list's one scroller: a table wider than it scrolls sideways
+		     here and fades where more of it lies (scrollEdges). -->
+		<div class="{scrollClass} gawdux-scroll-fade" use:scrollEdges>
 			<slot />
 		</div>
 		{#if renderFooter && !isPage}

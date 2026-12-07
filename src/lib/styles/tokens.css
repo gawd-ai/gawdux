@@ -171,6 +171,9 @@
 	     SortableHeadCell, HeadCell and the blocks' `headIcons`): 16px
 	     (`h-4 w-4`), `gap-2` from its label, the header's own ink, shown. */
 	--gawdux-table-row-height: auto;
+	/* The least width of a register cell that wraps between words
+	   (`.cell-wrap`), above the compact width. */
+	--gawdux-cell-wrap-min-width: 10rem;
 	--gawdux-table-cell-px: calc(var(--spacing, 0.25rem) * 6);
 	--gawdux-table-cell-py: calc(var(--spacing, 0.25rem) * 4);
 	--gawdux-table-head-py: calc(var(--spacing, 0.25rem) * 3);
@@ -927,6 +930,28 @@ input[type='checkbox'].sr-only.peer:focus:not(:focus-visible) ~ span.rounded-ful
 	flex: none;
 	width: 0.875rem;
 	height: 0.875rem;
+}
+
+/* ---------- A register cell that wraps between words ----------
+   A body cell of flowbite's table keeps its default `whitespace-nowrap`, so a
+   long name or a sentence widened the table past its box at a desk. A cell
+   holding free text or a name made of words takes `.cell-wrap` (on the cell,
+   or on what it holds; DataTable's `cellClass`): it wraps between words and
+   never inside one, and stands at least `--gawdux-cell-wrap-min-width` wide
+   above the compact width, so its column never narrows to a word a line.
+   Every other cell (a figure, a stamp, a pill, an identifier) stays on one
+   line; nothing wraps unless it is marked. At or below the compact width a
+   register's cells are cards and wrap anyway. Unlayered, so it is above the
+   cell's own utility. */
+.cell-wrap {
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: normal;
+}
+@media (min-width: 1025px) {
+	.cell-wrap {
+		min-width: var(--gawdux-cell-wrap-min-width);
+	}
 }
 
 /* ---------- Column header icons ---------- */
@@ -2443,6 +2468,34 @@ div.inline-flex.items-center.justify-center.font-medium {
 		#000 calc(100% - var(--gawdux-scroll-fade-size)),
 		transparent
 	);
+}
+/* A list's scroller that scrolls sideways (a table wider than its box at a
+   desk) says so the same way: ListSurface marks it, and the fade takes its
+   rows and heads at the edge where more lies. It scrolls both ways, so its
+   own scrollbars stay whole: the fade stops short of them
+   (`--gawdux-scrollbar-inline`, `--gawdux-scrollbar-block`, which
+   scrollEdges measures) and they are drawn unmasked. */
+.list-table-scroll.gawdux-scroll-fade[data-scroll-fade] {
+	-webkit-mask-image: var(--gawdux-scroll-fade-mask), linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+	mask-image: var(--gawdux-scroll-fade-mask), linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+	-webkit-mask-size:
+		calc(100% - var(--gawdux-scrollbar-inline, 0px)) calc(100% - var(--gawdux-scrollbar-block, 0px)),
+		var(--gawdux-scrollbar-inline, 0px) 100%,
+		100% var(--gawdux-scrollbar-block, 0px);
+	mask-size:
+		calc(100% - var(--gawdux-scrollbar-inline, 0px)) calc(100% - var(--gawdux-scrollbar-block, 0px)),
+		var(--gawdux-scrollbar-inline, 0px) 100%,
+		100% var(--gawdux-scrollbar-block, 0px);
+	-webkit-mask-position:
+		0 0,
+		100% 0,
+		0 100%;
+	mask-position:
+		0 0,
+		100% 0,
+		0 100%;
+	-webkit-mask-repeat: no-repeat;
+	mask-repeat: no-repeat;
 }
 /* A strip ruled along its bottom (PageTabs' strip) keeps its rule whole: the
    fade takes the strip, the bottom pixel row stays. */
