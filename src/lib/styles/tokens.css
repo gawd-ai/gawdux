@@ -1920,6 +1920,18 @@ div.inline-flex.items-center.justify-center.font-medium {
 .gawdux-tab-strip.tabs-stick {
 	scroll-padding-inline: 0.5rem;
 }
+/* A strip that scrolls (`scrollEdges` marks it, whatever its position) rests
+   a tab 0.75rem past its start fade, so the tab before it is cut at the
+   strip's edge and the end of its icon shows inside the fade: the fade has
+   something to fade, and reads as more lying there. Resting at the padding,
+   the tab before lay wholly past the edge and the fade drew over the
+   padding and the empty side of the next tab, where nothing showed it. At
+   its start (scrolled to 0) the strip still shows its first tab at its
+   padding, with no fade before it. The mark is set while the strip scrolls
+   at all, so the rest positions do not change as it scrolls. */
+.gawdux-tab-strip.gawdux-scroll-fade[data-scroll-fade] {
+	scroll-padding-inline-start: calc(var(--gawdux-scroll-fade-size) + 0.75rem);
+}
 
 /* ---------- A count on an icon ----------
    What waits on the reader, on the icon of the place it waits: a tab's (a

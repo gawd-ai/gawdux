@@ -14,9 +14,13 @@
  * one in the middle, the last), at once and to stay; when the open tab
  * changes, also with reduced motion; and a tab the keyboard focuses, the
  * focus moving from tab to tab as before. Every tab is a 44px target and
- * nothing scrolls the page sideways. At 1440 every tab shows with its label
- * and nothing moves: the strip does not scroll and keeps the room it had
- * beside the status.
+ * nothing scrolls the page sideways. Where more of the strip lies before
+ * it, the strip rests with the tab before its first whole tab cut at its
+ * start, that tab's icon inside the start fade, so the fade shows (it rested
+ * each tab at its padding, the tab before wholly out of sight, and the fade
+ * drew over empty padding). At 1440 every tab shows with its label and
+ * nothing moves: the strip does not scroll and keeps the room it had beside
+ * the status.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Browser, Page } from 'playwright-core';
@@ -70,7 +74,8 @@ async function read(page: Page) {
 				...box(tab),
 				name: tab.textContent?.trim() ?? '',
 				open: tab.classList.contains('active'),
-				focused: document.activeElement === tab
+				focused: document.activeElement === tab,
+				icon: box(tab.querySelector('svg')!)
 			})),
 			sideways: [root, frame, shell].some((element) => element.scrollWidth > element.clientWidth)
 		};
@@ -206,6 +211,58 @@ describe.skipIf(GEOMETRY_SKIP !== null)("a page's tab strip beside its status, o
 			await page.close();
 		}, 60_000);
 	}
+});
+
+/**
+ * Where more of the strip lies before it, the fade at its start shows a cut
+ * tab: some tab's icon is drawn inside the fade, within its two thirds
+ * nearest the edge, where the fade has taken a third of its ink or more. The
+ * strip rested each tab 8px in, at its padding, so the tab before it lay
+ * wholly past the edge and the fade drew over empty padding: no fade showed.
+ */
+function expectStartFadeShows(got: Read, where: string) {
+	const reach = got.lane.left + (got.margin * 2) / 3;
+	const shown = got.tabs.some((tab) => {
+		const part = drawn(tab.icon, got.lane);
+		return part !== null && part.left < reach - 0.5;
+	});
+	const icons = got.tabs
+		.map((tab) => drawn(tab.icon, got.lane))
+		.filter((part): part is Box => part !== null)
+		.map((part) => `${part.left.toFixed(1)}..${part.right.toFixed(1)}`)
+		.join(', ');
+	expect(shown, `${where}: an icon in the start fade (lane from ${got.lane.left}, icons ${icons})`).toBe(true);
+}
+
+describe.skipIf(GEOMETRY_SKIP !== null)('a strip that scrolls shows a cut tab in its start fade', () => {
+	for (const width of [390, 360]) {
+		it(`rests with the tab before it in the start fade at ${width}, a middle tab open`, async () => {
+			let rests = 0;
+			for (const index of [4, 5, 6]) {
+				const page = await livePage(browser, Harness, FIXTURE, width, { open: index });
+				const got = await read(page);
+				// A rest between the strip's ends: the end of the strip rests
+				// where its last tab ends, wherever that cuts its start.
+				if ((got.fade === 'start' || got.fade === 'both') && got.scrollLeft < got.range - 1) {
+					rests += 1;
+					expectStartFadeShows(got, `tab ${index} open at ${width}`);
+					expectInView(got, got.tabs.find((tab) => tab.open)!);
+				}
+				await page.close();
+			}
+			expect(rests, 'a middle tab rests the strip between its ends').toBeGreaterThan(0);
+		}, 90_000);
+	}
+
+	it('rests there after the open tab changes, at 390', async () => {
+		const page = await livePage(browser, Harness, FIXTURE, 390, { open: 0 });
+		await page.evaluate(() => (window as unknown as { openPageTab: (i: number) => void }).openPageTab(5));
+		const got = await settled(page);
+		expect(got.fade).toBe('both');
+		expectStartFadeShows(got, 'tab 5 opened at 390');
+		expectInView(got, got.tabs.find((tab) => tab.open)!);
+		await page.close();
+	}, 60_000);
 });
 
 describe.skipIf(GEOMETRY_SKIP !== null)("a page's tab strip beside its status, at 1440", () => {
