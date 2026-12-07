@@ -84,6 +84,9 @@
 	/* A native choice control's accent (a checked checkbox, a radio's dot):
 	   the house blue, blue-600 (blue-500 in dark), "Native choice controls". */
 	--gawdux-control-accent: rgb(37 99 235);
+	/* flowbite's Toggle off: its track, 3:1 or more from a card and from its
+	   white knob (WCAG 1.4.11), "flowbite's Toggle". */
+	--gawdux-toggle-track-off: rgb(128 135 148);
 	/* The one elevation of the page: the content surface and the command bar
 	   it fuses with stand on the shell's background with it. Nothing inside
 	   the content surface draws a shadow (a card, a panel, a pane, a table's
@@ -213,6 +216,7 @@
 	--gawdux-border-input: var(--color-gray-700);
 	--gawdux-border-strong: var(--color-gray-500);
 	--gawdux-control-accent: rgb(59 130 246);
+	--gawdux-toggle-track-off: rgb(115 123 137);
 	--gawdux-surface-elevation: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
 	--gawdux-tab-text: var(--color-gray-400);
 	--gawdux-tab-text-hover: var(--color-gray-200);
@@ -815,6 +819,32 @@
    scroller. Unlayered, so it is above the host's overflow utility. */
 .list-table-scroll :not(table *):has(table) {
 	overflow: visible;
+}
+
+/* ---------- flowbite's Toggle ----------
+   A host draws its switches with flowbite's Toggle (`label > input.sr-only.peer
+   + span`, the span its track and its ::after the knob). Two of its states
+   read wrong, and these rules, keyed on that markup, set them right for
+   every host with no change at the call site:
+   - Off, its track is the house's `--gawdux-toggle-track-off`, 3:1 or more
+     from a card and from the white knob, in light and dark (WCAG 1.4.11): a
+     gray-200 track with a white knob on a white card was about 1.2:1, the
+     knob lost on the card. On, the track is the Toggle's own colour.
+   - Its focus ring (flowbite's `peer-focus:ring-4`) shows for the keyboard
+     only, as every house control's does: a press on the switch focuses its
+     checkbox and drew the ring.
+   - Its label is the box the checkbox is placed against, so the checkbox
+     moves with the switch and its focus scrolls whatever scrolls the switch
+     (a host's `relative` on the label is no longer needed).
+   Unlayered, so they are above the Toggle's own utilities. */
+label:has(> input[type='checkbox'].sr-only.peer) {
+	position: relative;
+}
+input[type='checkbox'].sr-only.peer:not(:checked) ~ span.rounded-full[class*='after:absolute'] {
+	background-color: var(--gawdux-toggle-track-off);
+}
+input[type='checkbox'].sr-only.peer:focus:not(:focus-visible) ~ span.rounded-full[class*='after:absolute'] {
+	box-shadow: none;
 }
 
 /* ---------- Column header icons ---------- */
