@@ -81,6 +81,9 @@
 	--gawdux-border-strong: var(--color-gray-400);
 	/* Accent / focus */
 	--gawdux-focus-ring: rgb(37 99 235);
+	/* A native choice control's accent (a checked checkbox, a radio's dot):
+	   the house blue, blue-600 (blue-500 in dark), "Native choice controls". */
+	--gawdux-control-accent: rgb(37 99 235);
 	/* The one elevation of the page: the content surface and the command bar
 	   it fuses with stand on the shell's background with it. Nothing inside
 	   the content surface draws a shadow (a card, a panel, a pane, a table's
@@ -209,6 +212,7 @@
 	--gawdux-table-separator: rgb(75 85 99 / 0.34);
 	--gawdux-border-input: var(--color-gray-700);
 	--gawdux-border-strong: var(--color-gray-500);
+	--gawdux-control-accent: rgb(59 130 246);
 	--gawdux-surface-elevation: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
 	--gawdux-tab-text: var(--color-gray-400);
 	--gawdux-tab-text-hover: var(--color-gray-200);
@@ -267,6 +271,20 @@
 		height: auto !important;
 		padding-block: 0.5rem !important;
 		line-height: 1.5;
+	}
+
+	/* Native choice controls. The house loads no forms plugin, so a native
+	   checkbox or radio (plain, or flowbite's Checkbox and Radio, which draw
+	   one) is drawn by the browser, with its sizing kept. The token gives it
+	   the house blue checked (`--gawdux-control-accent`, not the browser's
+	   own blue) and, in dark, the dark scheme, so an empty box is drawn dark
+	   on a dark card, never light. One place, with this reach: every native
+	   checkbox and radio; a host's own accent or scheme utility on one wins. */
+	input:is([type='checkbox'], [type='radio']) {
+		accent-color: var(--gawdux-control-accent);
+	}
+	.dark input:is([type='checkbox'], [type='radio']) {
+		color-scheme: dark;
 	}
 
 	/* Make native date/time picker icons visible in dark mode */
