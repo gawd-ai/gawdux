@@ -73,7 +73,7 @@ describe('tokens.css 0.3.0 additions', () => {
 			'--gawdux-border-input',
 			'--gawdux-surface-card',
 			'--gawdux-surface-input',
-			'--gawdux-text-muted',
+			'--gawdux-text-secondary',
 			'--gawdux-text-primary'
 		]) {
 			expect(used, `the pattern should consume ${name}`).toContain(name);
