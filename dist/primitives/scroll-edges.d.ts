@@ -18,7 +18,11 @@ export declare function scrollFadeOf(box: {
 }): ScrollFade;
 /**
  * Marks `node` with the fade its scroll position calls for and keeps the mark
- * as it scrolls, resizes, or gains and loses content.
+ * as it scrolls, resizes, or gains and loses content. It also states the
+ * room the node's own scrollbars take (`--gawdux-scrollbar-inline`, the
+ * vertical bar's width; `--gawdux-scrollbar-block`, the horizontal bar's
+ * height), so a fade drawn over a box that scrolls both ways (a list's
+ * scroller) leaves its scrollbars whole.
  */
 export declare function scrollEdges(node: HTMLElement): {
     destroy(): void;

@@ -20,9 +20,11 @@ type $$ComponentProps = {
     oncancel: () => void;
     /** Other acts of the decision, drawn between Cancel and the act. */
     between?: Snippet | undefined;
+    /** The act's icon; the check when absent. */
     actIcon?: Component<{
         class?: string;
     }> | undefined;
+    /** Cancel's icon; the house's cancel icon when absent. */
     cancelIcon?: Component<{
         class?: string;
     }> | undefined;

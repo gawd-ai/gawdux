@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.51.0 - app-wide patterns: one list scroller, the tab strip's fade, native controls, TimeField, EmptyValue
+## 0.51.0 - app-wide patterns: one list scroller, the tab strip's fade, native controls, one decision pair, cells that wrap, TimeField, EmptyValue
 
 ### Added
 
@@ -32,6 +32,14 @@
   Tests: `tests/EmptyValue.test.ts`, `tests/empty-value.geometry.test.ts`.
 - `--gawdux-control-accent` and `--gawdux-toggle-track-off`, the tokens of
   the native controls below.
+- `.cell-wrap` and `--gawdux-cell-wrap-min-width`: a register cell holding
+  free text or a name made of words wraps between words, never inside one,
+  at least 10rem wide at a desk. A body cell of flowbite's table keeps its
+  `whitespace-nowrap`, so a long name or a sentence widened a register past
+  its list; a figure, a stamp, a pill and an identifier take no mark and
+  keep one line. `tests/list-wide.geometry.test.ts`.
+- `confirmIcon` on `PageCommandBarConfirm` and on a confirmation request:
+  the act's icon (below).
 
 ### Fixed
 
@@ -79,6 +87,18 @@
   no taller with it (it grew from 52px to 76px): the count at the start, the
   acts centred after it, the count's words ending in an ellipsis before the
   acts take a line of their own. `tests/command-bar-progress.geometry.test.ts`.
+- A list's table wider than the list says so: it scrolls sideways in the
+  list's one scroller, and `ListSurface` now marks the scroller with
+  `scrollEdges`, so the house fade takes its rows and heads where more lies;
+  the fade stops short of the scroller's own scrollbars, which `scrollEdges`
+  now measures (`--gawdux-scrollbar-inline`, `--gawdux-scrollbar-block`).
+  `tests/list-wide.geometry.test.ts`.
+- Every decision pair is drawn one way. `PageCommandBarPair` draws Cancel
+  with the house's cancel icon (BanOutline) and the act with its icon, the
+  check (CheckOutline) unless the host gives its own (`actIcon`), so a
+  confirmation's Cancel and act (`PageCommandBarConfirm`, the discard guard),
+  which drew none, now read as edit mode's and every drawer's do.
+  `tests/decision-pair-icons.test.ts`.
 - What a command drawer holds starts at its start edge; only the decision's
   own words (`.page-command-drawer-title`, `-message`, `-code`, `-error`)
   are centred. A form drawer's label and the line under its field stood
@@ -94,6 +114,11 @@
   host's own.
 - Drop a `dark:[color-scheme:dark]` on a checkbox or radio, a `relative` on a
   Toggle's label, and a form drawer's own `text-left`: the house holds them.
+- Mark a register's free-text and name cells `.cell-wrap` (a `TableBodyCell`'s
+  `class`, a `DataTable` column's `cellClass`) in place of a wrap utility.
+- Give a confirmation whose act is not a yes its icon (`confirmIcon`, the
+  trash for a delete); a pair's own `cancelIcon={BanOutline}` and
+  `actIcon={CheckOutline}` can go, they are the defaults.
 
 ## 0.50.6 - a bar action is a 44px target on a touch pointer
 

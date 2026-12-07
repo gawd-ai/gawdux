@@ -406,8 +406,14 @@ its row and its own scroller. Outside a list (a detail page's
 `TableContainer`) `.list-table-frame` is the sideways scroller and the heads
 do not stick.
 
-Owner: `.list-table-scroll` and `.list-table-frame` in `tokens.css`
-(`tests/list-sticky-heads.geometry.test.ts`,
+A table wider than its list scrolls sideways in the list's scroller and
+says so with the house fade (`ListSurface` marks it with `scrollEdges`), its
+last column coming whole into view; the fade leaves the scroller's own
+scrollbars whole.
+
+Owner: `.list-table-scroll` and `.list-table-frame` in `tokens.css`, and
+`ListSurface` (`tests/list-sticky-heads.geometry.test.ts`,
+`tests/list-wide.geometry.test.ts`,
 `tests/density-and-tab-tokens.test.ts`, `tests/register-phone.test.ts`). A
 scroller a page sets around its list is held by review.
 
@@ -470,7 +476,8 @@ A strip that scrolls sideways fades out at the edge where more of it lies,
 and only there. `scrollEdges` marks it with the side or sides
 (`data-scroll-fade`) and `.gawdux-scroll-fade` draws the fade as the strip's
 own mask, so nothing is laid over the strip. One rule serves a page's tab
-strip, a register's quick filters and a drawing in its box. A strip that
+strip, a register's quick filters, a list wider than its box and a drawing
+in its box. A strip that
 shows all of itself carries no fade, and no strip draws a mark of its own.
 
 A fade shows only what it fades. A tab strip that scrolls rests its tabs so
@@ -624,6 +631,8 @@ tone. Cancel goes back out of the decision, so it is neutral. It is red only
 while cancelling would discard input the person entered (a changed field, a
 typed reason; a password is not information), and neutral again once that
 input is cleared. A confirmation takes no input, so its Cancel is neutral.
+Every pair is drawn one way: Cancel with the house's cancel icon, the
+action with its own icon, the host's (the trash for a delete) or the check.
 
 A host passes the action and whether input would be lost (`discards`: edit
 mode's `createEditMode` `changed`, a create form's fields against their
@@ -631,7 +640,8 @@ opening `editSnapshot` by `sameEditValue`) and draws no Cancel of its own.
 An action that cancels something is named for what it cancels ("Cancel
 run") and keeps its own tone.
 
-Guard: `handDrawnCancels`, `editModesWithoutDiscards`.
+Guard: `handDrawnCancels`, `editModesWithoutDiscards`. The pair's look is
+`PageCommandBarPair`'s (`tests/decision-pair-icons.test.ts`).
 
 ### Decisions open out of the bar
 
@@ -741,11 +751,18 @@ rules are held by review: no reader reads an error's words.
 - Edit and destructive actions normally live on the detail page, not the
   list.
 - A cell that holds free text wraps inside its own cell. Only identifiers
-  and dates stay on one line.
+  and dates stay on one line. A table's cells keep one line unless marked
+  (flowbite's cell is `whitespace-nowrap`), so a cell of free text or a name
+  made of words takes `.cell-wrap`, on the cell or on what it holds
+  (`DataTable`'s `cellClass`): it wraps between words, never inside one, and
+  stands at least `--gawdux-cell-wrap-min-width` wide at a desk. A figure, a
+  stamp, a pill and an identifier take no mark and keep one line.
 
 Owner: `activateRowLink` and `isRowClickTarget` (`tests/row-link.test.ts`,
-`tests/row-link-table.test.ts`), for the row link. The rest (no "View"
-button, where the actions live, what wraps) is held by review.
+`tests/row-link-table.test.ts`), for the row link; `.cell-wrap` in
+`tokens.css` (`tests/list-wide.geometry.test.ts`), for a cell that wraps.
+The rest (no "View" button, where the actions live, which cells are marked)
+is held by review.
 
 ## Navigation
 

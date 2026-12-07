@@ -14,6 +14,10 @@
 	  field changed in edit mode or a form, a typed reason or note; a password
 	  is not information), and is neutral again once that input is cleared.
 
+	- Every pair is drawn one way: Cancel with the house's cancel icon
+	  (BanOutline), the act with its icon, the check (CheckOutline) unless
+	  the host gives the act its own (`actIcon`: the trash for a delete).
+
 	A host passes the act and whether input would be lost; it draws no Cancel
 	of its own and sets no Cancel's colour.
 
@@ -24,6 +28,7 @@
 <script lang="ts">
 	import type { Component, Snippet } from 'svelte';
 	import { Button } from 'flowbite-svelte';
+	import { BanOutline, CheckOutline } from 'flowbite-svelte-icons';
 	import PageCommandBarCenter from './PageCommandBarCenter.svelte';
 	import type { PageTabScope } from './page-chrome';
 
@@ -67,7 +72,9 @@
 		oncancel: () => void;
 		/** Other acts of the decision, drawn between Cancel and the act. */
 		between?: Snippet | undefined;
+		/** The act's icon; the check when absent. */
 		actIcon?: Component<{ class?: string }> | undefined;
+		/** Cancel's icon; the house's cancel icon when absent. */
 		cancelIcon?: Component<{ class?: string }> | undefined;
 		describedBy?: string | undefined;
 		/** Ties the act to the decision that focuses it (`data-confirm-for`). */
@@ -80,6 +87,8 @@
 	} = $props();
 
 	const cancelTone = $derived(discards ? 'red' : 'neutral');
+	const CancelIcon = $derived(cancelIcon ?? BanOutline);
+	const ActIcon = $derived(actIcon ?? CheckOutline);
 </script>
 
 {#snippet pair()}
@@ -94,7 +103,7 @@
 			disabled={cancelDisabled ?? busy}
 			onclick={() => oncancel()}
 		>
-			{#if cancelIcon}{@const Icon = cancelIcon}<Icon class="top-action-icons" />{/if}{cancelLabel}
+			<CancelIcon class="top-action-icons" />{cancelLabel}
 		</Button>
 	{/if}
 	{@render between?.()}
@@ -109,9 +118,7 @@
 		disabled={busy || disabled}
 		onclick={() => onact()}
 	>
-		{#if actIcon}{@const Icon = actIcon}<Icon class="top-action-icons" />{/if}{busy
-			? busyLabel
-			: label}
+		<ActIcon class="top-action-icons" />{busy ? busyLabel : label}
 	</Button>
 {/snippet}
 

@@ -44,6 +44,7 @@
   --gawdux-user-menu-min-width: 208px;
   --gawdux-user-menu-width: 272px;
   --gawdux-table-row-height: auto;
+  --gawdux-cell-wrap-min-width: 10rem;
   --gawdux-table-cell-px: calc(var(--spacing, 0.25rem) * 6);
   --gawdux-table-cell-py: calc(var(--spacing, 0.25rem) * 4);
   --gawdux-table-head-py: calc(var(--spacing, 0.25rem) * 3);
@@ -657,6 +658,16 @@ input[type='checkbox'].sr-only.peer:focus:not(:focus-visible) ~ span.rounded-ful
   flex: none;
   width: 0.875rem;
   height: 0.875rem;
+}
+.cell-wrap {
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+@media (min-width: 1025px) {
+  .cell-wrap {
+    min-width: var(--gawdux-cell-wrap-min-width);
+  }
 }
 .table-head-label {
   display: inline-flex;
@@ -1734,6 +1745,24 @@ div.inline-flex.items-center.justify-center.font-medium {
 		#000 calc(100% - var(--gawdux-scroll-fade-size)),
 		transparent
 	);
+}
+.list-table-scroll.gawdux-scroll-fade[data-scroll-fade] {
+  -webkit-mask-image: var(--gawdux-scroll-fade-mask), linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  mask-image: var(--gawdux-scroll-fade-mask), linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  -webkit-mask-size: calc(100% - var(--gawdux-scrollbar-inline, 0px)) calc(100% - var(--gawdux-scrollbar-block, 0px)),
+		var(--gawdux-scrollbar-inline, 0px) 100%,
+		100% var(--gawdux-scrollbar-block, 0px);
+  mask-size: calc(100% - var(--gawdux-scrollbar-inline, 0px)) calc(100% - var(--gawdux-scrollbar-block, 0px)),
+		var(--gawdux-scrollbar-inline, 0px) 100%,
+		100% var(--gawdux-scrollbar-block, 0px);
+  -webkit-mask-position: 0 0,
+		100% 0,
+		0 100%;
+  mask-position: 0 0,
+		100% 0,
+		0 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
 }
 .gawdux-tab-strip.gawdux-scroll-fade[data-scroll-fade] {
   -webkit-mask-image: var(--gawdux-scroll-fade-mask), linear-gradient(#000 0 0);

@@ -1,3 +1,4 @@
+import type { Component } from 'svelte';
 export type ConfirmationCommandColor = 'red' | 'green' | 'blue';
 export interface ConfirmationCommandRequest {
     id: number;
@@ -8,6 +9,10 @@ export interface ConfirmationCommandRequest {
     confirmLabel: string;
     busyLabel?: string;
     confirmColor?: ConfirmationCommandColor;
+    /** The act's icon (the trash for a delete); the check when absent. */
+    confirmIcon?: Component<{
+        class?: string;
+    }>;
     focusTarget: HTMLElement | null;
     focusFallback?: () => HTMLElement | null;
 }

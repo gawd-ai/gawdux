@@ -710,7 +710,12 @@ the house drawer for a decision that takes words or fields. None has chrome
 of its own or a shadow. What a drawer holds starts at its start edge (a
 field's label, the field, a line under it); only the decision's own words
 are centred: `.page-command-drawer-title`, `-message`, `-code` and `-error`.
-A form body needs no `text-left` of its own. The surface supplies guarded callbacks; the host still
+A form body needs no `text-left` of its own. Every decision pair
+(`PageCommandBarPair`, and so edit mode, a confirmation and the discard
+guard) draws Cancel with the house's cancel icon and the act with its own:
+the check unless the host gives one (`actIcon`; `confirmIcon` on
+`PageCommandBarConfirm` and on a confirmation request, the trash for a
+delete). The surface supplies guarded callbacks; the host still
 owns the action, authorization and outcome. `ConfirmationCommandRequest`,
 `createPageCommandBarRegistry` and `PageCommandBarZones` are shared exports,
 not host-local copies.
@@ -756,6 +761,20 @@ host's table brings (flowbite's `Table` wraps its table in
 `div.relative.overflow-x-auto`) is drawn as a plain block there, so a host
 writes flowbite's `Table` in a list as it is. A table inside a row (an
 opened row's detail) keeps its heads with its row and its own scroller.
+A table wider than the list scrolls sideways in the scroller and says so
+with the house fade (`ListSurface` marks it with `scrollEdges`), leaving the
+scroller's scrollbars whole.
+
+A body cell keeps flowbite's `whitespace-nowrap`, so a cell holding free
+text or a name made of words takes `.cell-wrap` (on the cell, on what it
+holds, or as a `DataTable` column's `cellClass`): it wraps between words,
+never inside one, at least `--gawdux-cell-wrap-min-width` (10rem) wide at a
+desk. A figure, a stamp, a pill or an identifier takes no mark and keeps
+one line.
+
+```svelte
+<TableBodyCell data-label="Device" class="cell-wrap">{device.name}</TableBodyCell>
+```
 
 A scroller places what it holds: the tab panel, a fill tab's scroll, a
 list's scroller and `EditablePageScaffold`'s body are positioned, so a

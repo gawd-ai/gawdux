@@ -27,16 +27,29 @@ export function scrollFadeOf(box) {
 }
 /**
  * Marks `node` with the fade its scroll position calls for and keeps the mark
- * as it scrolls, resizes, or gains and loses content.
+ * as it scrolls, resizes, or gains and loses content. It also states the
+ * room the node's own scrollbars take (`--gawdux-scrollbar-inline`, the
+ * vertical bar's width; `--gawdux-scrollbar-block`, the horizontal bar's
+ * height), so a fade drawn over a box that scrolls both ways (a list's
+ * scroller) leaves its scrollbars whole.
  */
 export function scrollEdges(node) {
     node.classList.add('gawdux-scroll-fade');
+    let bars = '';
     const update = () => {
         const fade = scrollFadeOf(node);
         if (fade)
             node.dataset['scrollFade'] = fade;
         else
             delete node.dataset['scrollFade'];
+        const inline = Math.max(0, node.offsetWidth - node.clientWidth - node.clientLeft * 2);
+        const block = Math.max(0, node.offsetHeight - node.clientHeight - node.clientTop * 2);
+        const next = `${inline}:${block}`;
+        if (next === bars)
+            return;
+        bars = next;
+        node.style.setProperty('--gawdux-scrollbar-inline', `${inline}px`);
+        node.style.setProperty('--gawdux-scrollbar-block', `${block}px`);
     };
     const sized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);
     const observeChildren = () => {
@@ -64,6 +77,8 @@ export function scrollEdges(node) {
             changed?.disconnect();
             node.classList.remove('gawdux-scroll-fade');
             delete node.dataset['scrollFade'];
+            node.style.removeProperty('--gawdux-scrollbar-inline');
+            node.style.removeProperty('--gawdux-scrollbar-block');
         }
     };
 }

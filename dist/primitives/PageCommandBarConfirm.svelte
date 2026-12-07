@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getContext, onDestroy, tick } from 'svelte';
+	import { getContext, onDestroy, tick, type Component } from 'svelte';
 	import { get, readable } from 'svelte/store';
 	import { PAGE_TAB_CONTEXT, type PageTabHost } from './page-chrome';
 	import PageCommandBarPair from './PageCommandBarPair.svelte';
@@ -29,6 +29,7 @@
 		confirmLabel,
 		busyLabel = 'Applying…',
 		confirmColor = 'red',
+		confirmIcon = undefined,
 		busy = false,
 		disabled = false,
 		focusTarget = null,
@@ -55,6 +56,10 @@
 		confirmLabel: string;
 		busyLabel?: string | undefined;
 		confirmColor?: 'red' | 'green' | 'blue' | undefined;
+		/** The act's icon (the one the page's act showed: the trash for a
+		    delete); the check when absent. Cancel carries the house's cancel
+		    icon, as every pair's does. */
+		confirmIcon?: Component<{ class?: string }> | undefined;
 		busy?: boolean | undefined;
 		disabled?: boolean | undefined;
 		focusTarget?: HTMLElement | null | undefined;
@@ -186,6 +191,7 @@
 		label={confirmLabel}
 		{busyLabel}
 		tone={confirmColor}
+		actIcon={confirmIcon}
 		{busy}
 		{disabled}
 		onact={confirm}

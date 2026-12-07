@@ -1,3 +1,4 @@
+import { type Component } from 'svelte';
 type $$ComponentProps = {
     /** The one question: the act and the item it acts on. */
     title?: string | null | undefined;
@@ -16,6 +17,12 @@ type $$ComponentProps = {
     confirmLabel: string;
     busyLabel?: string | undefined;
     confirmColor?: 'red' | 'green' | 'blue' | undefined;
+    /** The act's icon (the one the page's act showed: the trash for a
+        delete); the check when absent. Cancel carries the house's cancel
+        icon, as every pair's does. */
+    confirmIcon?: Component<{
+        class?: string;
+    }> | undefined;
     busy?: boolean | undefined;
     disabled?: boolean | undefined;
     focusTarget?: HTMLElement | null | undefined;
@@ -23,6 +30,6 @@ type $$ComponentProps = {
     onconfirm: () => void;
     oncancel: () => void;
 };
-declare const PageCommandBarConfirm: import("svelte").Component<$$ComponentProps, {}, "">;
+declare const PageCommandBarConfirm: Component<$$ComponentProps, {}, "">;
 type PageCommandBarConfirm = ReturnType<typeof PageCommandBarConfirm>;
 export default PageCommandBarConfirm;
