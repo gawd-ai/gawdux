@@ -16,7 +16,11 @@ describe('a register on a phone', () => {
 	it("turns every ListSurface register's rows into cards, not only a table a host marks", () => {
 		expect(section).toContain('@media (max-width: 1024px)');
 		expect(section).toContain(':is(.responsive-card-table, .list-table-scroll) tbody > tr {');
-		expect(section).not.toMatch(/(?<!:is\()\.responsive-card-table tbody/);
+		// Every rule for a row or a cell serves both; only the card's own
+		// inset (a register in a card, whose cards stand the compact inset
+		// from its edges on all four sides) is the card's.
+		expect(section).not.toMatch(/(?<!:is\()\.responsive-card-table tbody >/);
+		expect(section).toContain('.responsive-card-table tbody {\n\t\tpadding-block: var(--gawdux-compact-inset);');
 	});
 
 	it("labels a cell with its column's name and heads the card with the row's name", () => {

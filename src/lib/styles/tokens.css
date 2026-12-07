@@ -1623,7 +1623,10 @@ div.inline-flex.items-center.justify-center.font-medium {
    - `data-card="end"` is a row's own control (a chevron that opens its
      detail): it sits at the card's top right, beside the row's name.
    - `data-card="detail"` is a row's opened detail (a cell spanning the
-     columns): a block under its card, padded by nothing of the pattern's.
+     columns, in a row of its own after its row): the lower part of its
+     row's card, spanning the card inside its edge with no gap above it, the
+     card's edge and bottom corners running on around it; padded by nothing
+     of the pattern's.
    - A last cell holding buttons spans the card's width.
    - An empty-state row (a cell spanning the columns) is a centred line.
    - A cell is as tall as what it holds: a row height set for the table
@@ -1757,6 +1760,17 @@ div.inline-flex.items-center.justify-center.font-medium {
 		gap: 0.625rem;
 		padding: 0.125rem var(--gawdux-compact-inset);
 	}
+	/* In a card, one inset on all four sides: the cards stand the compact
+	   inset under the card's header band (or its top edge), in from its
+	   sides and above its bottom edge (they stood 2px under the band and
+	   above the edge). A phone sort above them keeps the cards' gap to the
+	   first card. */
+	.responsive-card-table tbody {
+		padding-block: var(--gawdux-compact-inset);
+	}
+	.responsive-card-table > .mobile-sort {
+		padding-bottom: calc(0.625rem - var(--gawdux-compact-inset));
+	}
 
 	:is(.responsive-card-table, .list-table-scroll) tbody > tr {
 		position: relative;
@@ -1786,13 +1800,16 @@ div.inline-flex.items-center.justify-center.font-medium {
 		border: 0 !important;
 	}
 
+	/* The label is the house's one field label, ReadonlyField's
+	   (`.readonly-label`): a card's labels read as the fields' beside it on
+	   the same tab, never a second label style. */
 	:is(.responsive-card-table, .list-table-scroll) tbody > tr > td::before {
 		display: block;
 		margin-bottom: 0.125rem;
-		font-size: 0.6875rem;
-		font-weight: 600;
+		font-size: 0.75rem;
+		font-weight: 400;
 		line-height: 1rem;
-		color: var(--gawdux-text-muted);
+		color: var(--gawdux-text-secondary);
 	}
 
 	/* The label: the column's name, from the cell's data-label. */
@@ -1846,6 +1863,24 @@ div.inline-flex.items-center.justify-center.font-medium {
 
 	:is(.responsive-card-table, .list-table-scroll) tbody > tr > td[colspan]::before {
 		display: none;
+	}
+
+	/* An opened row's detail is the lower part of its row's card: the row
+	   gives up its bottom corners, and the detail's row meets it with no gap
+	   (the cards' gap taken back), spans the card inside its edge, and draws
+	   the card's sides and bottom corners around what it holds. It was a
+	   band of its own between two cards. */
+	:is(.responsive-card-table, .list-table-scroll) tbody > tr:has(+ tr > td[data-card='detail']) {
+		border-bottom-left-radius: 0;
+		border-bottom-right-radius: 0;
+	}
+	:is(.responsive-card-table, .list-table-scroll) tbody > tr:has(> td[data-card='detail']) {
+		margin-top: -0.625rem;
+		overflow: hidden;
+		border: 1px solid var(--gawdux-border);
+		border-top: 0;
+		border-radius: 0 0 0.5rem 0.5rem;
+		background-color: var(--gawdux-surface-card);
 	}
 
 	:is(.responsive-card-table, .list-table-scroll) tbody > tr > td:last-child:has(button) {
