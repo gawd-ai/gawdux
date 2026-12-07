@@ -12,6 +12,7 @@
 	confirmLabel={request.confirmLabel}
 	busyLabel={request.busyLabel ?? 'Applying…'}
 	confirmColor={request.confirmColor ?? 'red'}
+	confirmIcon={request.confirmIcon}
 	{busy}
 	focusTarget={request.focusTarget}
 	focusFallback={request.focusFallback}
