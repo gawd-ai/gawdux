@@ -1411,6 +1411,32 @@ div.inline-flex.items-center.justify-center.font-medium {
 		text-overflow: clip;
 		white-space: normal;
 	}
+
+	/* The bar's count shares the acts' line. Stacked, a count
+	   (PageCommandBarProgress) alone in the left zone took a line of its own
+	   above the acts and the bar grew by a row (52px to 76px). Here the left
+	   zone and the acts are one wrapping row: the count at the start, the
+	   acts centred in the room after it, keeping their width. The count
+	   yields first, its words ending in an ellipsis (the whole in its
+	   tooltip), down to 5rem; only then do the acts take a line of their
+	   own. A right zone that holds something keeps a line of its own. */
+	.page-command-bar:has(> .cmd-bar-left > [data-bar-progress]:only-child) {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		column-gap: 0.75rem;
+	}
+	.page-command-bar:has(> .cmd-bar-left > [data-bar-progress]:only-child) > .cmd-bar-left {
+		flex: 1 1 5rem;
+		min-width: 5rem;
+		max-width: max-content;
+	}
+	.page-command-bar:has(> .cmd-bar-left > [data-bar-progress]:only-child) > .cmd-bar-center {
+		flex: 1 0 auto;
+	}
+	.page-command-bar:has(> .cmd-bar-left > [data-bar-progress]:only-child) > .cmd-bar-right {
+		flex-basis: 100%;
+	}
 }
 
 /* Bar button skin — borrows the sidenav active-sub-item grammar
