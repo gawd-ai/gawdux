@@ -539,6 +539,7 @@
 	   it and the table may scroll on its own. */
 	.list-table-scroll {
 		@apply min-h-0 flex-1 overflow-auto pb-1;
+		position: relative;
 		overscroll-behavior-inline: contain;
 		-webkit-overflow-scrolling: touch;
 	}
@@ -596,6 +597,9 @@
 		@apply min-h-0 flex-1 overflow-auto;
 		padding: var(--gawdux-page-inset);
 		background-color: var(--gawdux-surface-card);
+		/* The box a positioned control in the panel is placed against
+		   ("A scroller places what it holds", below). */
+		position: relative;
 	}
 
 	/* A surface of a product's own that hosts content the way a tab panel
@@ -631,6 +635,7 @@
 	   a host it spans the host's padding box (the negative margins) and pads
 	   itself with the same knob, so its scrollbar sits at the panel's edge. */
 	.tab-fill-scroll {
+		position: relative;
 		overflow-y: auto;
 		padding: var(--gawdux-page-inset);
 	}
@@ -1067,13 +1072,25 @@ div.inline-flex.items-center.justify-center.font-medium {
    Every wrapper between such a host and the frame's surface takes the same
    column, however deep the page nests it, so the host's own scroller (a
    tab panel, a list) scrolls inside the frame. Layout only: .page-fill
-   draws no surface, edge, corner or shadow. */
+   draws no surface, edge, corner or shadow.
+   A scroller places what it holds: the host's own scroller (a tab panel,
+   `.scroll-surface`; a fill tab's, `.tab-fill-scroll`; a list's,
+   `.list-table-scroll`; EditablePageScaffold's body) is positioned, so a
+   control in it placed absolutely (flowbite's Toggle draws its checkbox
+   `sr-only` in a label that is not positioned) is placed against the
+   scroller, moves with its content, and its focus scrolls the scroller to
+   it. Placed against PageTabs' shell, outside the panel's scroller, the
+   checkbox never moved with the panel, and its focus scrolled the shell
+   instead, carrying the tab strip off the page. The host clips without
+   being a scroller (`overflow: clip`, `hidden` where clip is not known), so
+   no focus and no script scrolls it. */
 .page-fill {
 	display: flex;
 	flex-direction: column;
 	flex: 1 1 auto;
 	min-height: 0;
 	overflow: hidden;
+	overflow: clip;
 }
 .page-frame-surface *:has(> .page-fill) {
 	display: flex;
