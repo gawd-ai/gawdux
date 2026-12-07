@@ -123,6 +123,9 @@ export type { StatusBadgeColor } from './StatusBadge.svelte';
 export { default as TableContainer } from './TableContainer.svelte';
 export { default as TabFillPanel } from './TabFillPanel.svelte';
 export { default as TabTitle } from './TabTitle.svelte';
+export { default as TimeField } from './TimeField.svelte';
+export { parseTime, stepTime, timeMinutes, timeOfMinutes } from './time-field';
+export type { TimeValue } from './time-field';
 export { TAB_ICONS, VIEWER_TAB_ICONS, extendTabIcons, viewerTab } from './tab-icons';
 export type { TabIconExtension, TabIconTable, TabMeaning, ViewerIconTab } from './tab-icons';
 

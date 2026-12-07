@@ -295,6 +295,38 @@
 		color-scheme: dark;
 	}
 
+	/* TimeField: a time of day on the 24-hour clock, the house's input as
+	   wide as "HH:MM" needs, its figures in columns, a 44px target on a
+	   touch pointer. Text that is not a time, once left, draws the field
+	   invalid as FormField does (its message: "TimeField's message" below);
+	   the rules are the house's own, so a host's Tailwind need not build
+	   classes only an invalid field shows. */
+	.gawdux-time-field {
+		display: inline-block;
+		max-width: 100%;
+		vertical-align: top;
+	}
+	input.gawdux-time-field-input {
+		width: 6.5rem;
+		max-width: 100%;
+		font-variant-numeric: tabular-nums;
+	}
+	input.form-input.gawdux-time-field-input[aria-invalid='true'] {
+		border-color: rgb(248 113 113) !important; /* red-400 */
+		background-color: rgb(254 242 242) !important; /* red-50 */
+	}
+	.dark input.form-input.gawdux-time-field-input[aria-invalid='true'] {
+		border-color: rgb(185 28 28) !important; /* red-700 */
+		/* red-950 at 30% on the input's own surface, whatever is behind it */
+		background-color: color-mix(in srgb, rgb(69 10 10) 30%, var(--gawdux-surface-input)) !important;
+	}
+	@media (pointer: coarse) {
+		input.form-input.gawdux-time-field-input {
+			height: 2.75rem !important;
+			line-height: 2.75rem !important;
+		}
+	}
+
 	/* Make native date/time picker icons visible in dark mode */
 	.dark input[type='date']::-webkit-calendar-picker-indicator,
 	.dark input[type='datetime-local']::-webkit-calendar-picker-indicator,
@@ -874,6 +906,27 @@ input[type='checkbox'].sr-only.peer:not(:checked) ~ span.rounded-full[class*='af
 }
 input[type='checkbox'].sr-only.peer:focus:not(:focus-visible) ~ span.rounded-full[class*='after:absolute'] {
 	box-shadow: none;
+}
+
+/* ---------- TimeField's message ----------
+   Under the field once text that is not a time is left, as FormField's
+   error reads: the error's ink, 12px, its icon 14px before the words,
+   wrapping at 16rem. Unlayered, so the icon's own size utilities do not
+   win over it. */
+.gawdux-time-field-error {
+	display: flex;
+	align-items: center;
+	gap: 0.375rem;
+	max-width: 16rem;
+	margin-top: 0.25rem;
+	font-size: 0.75rem;
+	line-height: 1rem;
+	color: var(--gawdux-text-error);
+}
+.gawdux-time-field-error-icon {
+	flex: none;
+	width: 0.875rem;
+	height: 0.875rem;
 }
 
 /* ---------- Column header icons ---------- */

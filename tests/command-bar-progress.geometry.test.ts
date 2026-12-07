@@ -66,7 +66,7 @@ describe.skipIf(GEOMETRY_SKIP !== null)("the bar's count beside the acts", () =>
 			it(`leaves the bar no taller at ${width} with ${pointer}`, async () => {
 				const bare = await at(width, touch, { count: false });
 				const without = await read(bare);
-				await bare.close();
+				await (touch ? bare.context().close() : bare.close());
 				const page = await at(width, touch, {});
 				const got = await read(page);
 				const height = got.bar.bottom - got.bar.top;
@@ -89,7 +89,7 @@ describe.skipIf(GEOMETRY_SKIP !== null)("the bar's count beside the acts", () =>
 				// Its words fit at these widths, and its track is as wide as they are.
 				expect(got.words!.cut).toBe(false);
 				expect(got.track!.right - got.track!.left).toBeCloseTo(got.words!.right - got.words!.left, 0);
-				await page.close();
+				await (touch ? page.context().close() : page.close());
 			}, 60_000);
 		}
 	}
