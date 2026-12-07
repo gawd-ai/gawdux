@@ -174,7 +174,14 @@ with nothing in it is not drawn, and the surface keeps its own bottom
 corners. A card nested in the content never meets the bar and keeps its own
 corners. On paper the frame draws nothing and the bar is not printed.
 
-Owner: `PageFrame`, `tokens.css`. Guard: `pageSurfacesOutsideFrame` (a
+A host that fills the page clips what overflows it and is no scroller
+(`.page-fill`), so no focus and no script scrolls it. Its own scroller (a
+tab panel, a list's scroller, the scaffold's body) places what it holds: a
+control drawn absolutely in it (a switch's hidden checkbox) moves with its
+content, and its focus scrolls that scroller to it, never the page.
+
+Owner: `PageFrame`, `tokens.css` (`tests/page-tabs-focus.geometry.test.ts`, for
+a host's scroller). Guard: `pageSurfacesOutsideFrame` (a
 retired page surface, a frame part, a bar drawn by hand or a `<main>` of a
 page's own) and the runner's `layoutResets()` (the routes that leave their
 layout, which a host lists with why).
@@ -304,9 +311,15 @@ name, wrapping instead of truncating.
 Each body cell names its column (`data-label`, the host's word for it) or
 its place in the card (`data-card`): `title` heads the card, `wide` spans
 it, `end` sits at its top right, `detail` spans the card under an opened
-row. A register draws one table at every width. An app keeps no card rules
-and no phone list of its own. `DataTable` labels its cells from its column
-definitions.
+row, the lower part of that row's card with no gap above it. A register
+draws one table at every width. An app keeps no card rules and no phone list
+of its own. `DataTable` labels its cells from its column definitions.
+
+A card's label is the house's field label, ReadonlyField's
+(`.readonly-label`), so a tab holding fields and a register draws one label
+style. A register in a card stands its cards the compact inset from the
+card's edges on all four sides: under its header band, from its sides and
+above its bottom edge.
 
 A card's cell is as tall as what it holds. A row height an app sets for its
 tables (`--gawdux-table-row-height`) is the least a table's row may be.
@@ -322,7 +335,9 @@ container takes `.responsive-card-table` (`TableContainer`'s or
 `className` or on an element around it in the same file, so the guard can
 read it: a class given as an expression is not read.
 
-Guard: `unlabelledRegisterCells`.
+Guard: `unlabelledRegisterCells`. The cards' inset, labels and opened
+detail are `tokens.css`'s (`tests/phone-cards.geometry.test.ts`,
+`tests/card-register.geometry.test.ts`).
 
 ### A phone sort on every sorted register
 
@@ -379,18 +394,22 @@ sort is still reported.
 
 ### One scroller per list
 
-`.list-table-scroll` scrolls both ways and the column heads stick to its top
-edge. Nothing between it and the table scrolls on its own: no
-`overflow-x: auto` region, wrapper or utility around the table. A wrapper
-with its own overflow becomes the head's scroll box, grows with the rows and
-never scrolls, and the head rides away with them. Outside a list (a detail
-page's `TableContainer`) `.list-table-frame` is the sideways scroller and
-the heads do not stick.
+`.list-table-scroll` scrolls both ways and the heads of its table stick to
+its top edge, whatever class the table carries. Nothing between it and the
+table scrolls on its own. A wrapper with its own overflow becomes the head's
+scroll box, grows with the rows and never scrolls, and the head rides away
+with them, so a wrapper the host's table brings with it (flowbite's Table
+wraps its table in one with `overflow-x: auto`) is drawn there as a plain
+block, and a page adds no `overflow-x: auto` region, wrapper or utility of
+its own. A table inside a row (an opened row's detail) keeps its heads with
+its row and its own scroller. Outside a list (a detail page's
+`TableContainer`) `.list-table-frame` is the sideways scroller and the heads
+do not stick.
 
 Owner: `.list-table-scroll` and `.list-table-frame` in `tokens.css`
-(`tests/density-and-tab-tokens.test.ts`, `tests/register-phone.test.ts`). No
-reader looks for a wrapper that scrolls around a table: that is held by
-review.
+(`tests/list-sticky-heads.geometry.test.ts`,
+`tests/density-and-tab-tokens.test.ts`, `tests/register-phone.test.ts`). A
+scroller a page sets around its list is held by review.
 
 ### One count pill
 
@@ -402,6 +421,22 @@ read with the place's name ("Workflow (1)"). No page draws a pill of its
 own.
 
 Guard: `handDrawnIconCounts`.
+
+### An empty value
+
+A value that is missing shows one mark, drawn one way: `EmptyValue` with the
+host's placeholder (a lone dash, the one `readableDashes` allows), or
+`.gawdux-empty-value` on a span holding it. It is a rule one em wide in the
+muted ink of an empty value (`--gawdux-text-empty`), at the middle of the
+text's x-height, the same in the body's face and a readout's monospace
+face, where a dash glyph sits low and reads as an underscore. The mark stays
+in the text for a copy and a screen reader. `ReadonlyField` draws a missing
+value so when its placeholder is a lone mark. No page draws a placeholder of
+its own in full ink.
+
+Owner: `EmptyValue` and `.gawdux-empty-value` in `tokens.css`
+(`tests/empty-value.geometry.test.ts`, `tests/EmptyValue.test.ts`). A
+placeholder a page draws of its own is held by review.
 
 ## Tabs
 
@@ -438,8 +473,13 @@ own mask, so nothing is laid over the strip. One rule serves a page's tab
 strip, a register's quick filters and a drawing in its box. A strip that
 shows all of itself carries no fade, and no strip draws a mark of its own.
 
-Owner: `scrollEdges` and `.gawdux-scroll-fade` (`tests/scroll-edges.test.ts`).
-A mark a strip draws of its own is held by review.
+A fade shows only what it fades. A tab strip that scrolls rests its tabs so
+the tab before them is cut at its start, inside the fade: a strip that
+rested a tab whole at its padding faded empty padding and showed nothing.
+
+Owner: `scrollEdges` and `.gawdux-scroll-fade` (`tests/scroll-edges.test.ts`,
+`tests/page-tabs-strip.geometry.test.ts`). A mark a strip draws of its own
+is held by review.
 
 ### A strip that scrolls shows its open tab
 
@@ -556,9 +596,11 @@ the frame's bar through its scaffold or through the bar's zones
   "Open in" and the place (`PlaceDoor`).
 - A count in the bar reads one way (`PageCommandBarProgress`): the words
   small and on one line above a thin track as wide as they are, so the bar
-  is no taller with it.
+  is no taller with it. At or below 1024px it shares the actions' line, its
+  words ending in an ellipsis before the actions take a line of their own.
 
-Guard: `miscasedActionLabels`, `itemActsInCards`.
+Guard: `miscasedActionLabels`, `itemActsInCards`. The count's line is
+`tokens.css`'s (`tests/command-bar-progress.geometry.test.ts`).
 
 ### The bar holds the open tab's actions
 
@@ -627,7 +669,15 @@ seam moves to the drawer's top edge, and no line, shadow or gap runs between
 the drawer and the bar. The drawer is mounted where the page's content ends,
 outside any scroller or padded body.
 
-Guard: `questioningConfirmations`.
+What a drawer holds starts at its start edge: a field's label, the field
+and a line under it. Only the decision's own words are centred, its title,
+its message, its code and its error (`.page-command-drawer-title`,
+`.page-command-drawer-message`, `.page-command-drawer-code`,
+`.page-command-drawer-error`).
+
+Guard: `questioningConfirmations`. The drawer's alignment is
+`.page-command-drawer`'s in `tokens.css`
+(`tests/command-drawer-align.geometry.test.ts`).
 
 ## Errors
 
@@ -856,8 +906,20 @@ alone (checkboxes and radios keep their own sizing), and changes an approved
 design across every form at once. If native control styling needs work,
 extend the token: one place, with a known reach.
 
-Owner: `.form-input` in `tokens.css`. No reader looks for the plugin in a
-host's stylesheet: that is held by review.
+- A native checkbox or radio takes the house blue checked
+  (`--gawdux-control-accent`) and, in dark, the dark colour scheme.
+- flowbite's Toggle is held by rules keyed on its markup: off, its track
+  (`--gawdux-toggle-track-off`) stands 3:1 or more from a card and from its
+  knob in light and dark (WCAG 1.4.11), and its focus ring shows for the
+  keyboard only.
+- A time of day is `TimeField`, on the 24-hour clock. A browser's time input
+  draws the reader's locale ("06:00 AM") whatever the page's language.
+
+Owner: `.form-input`, the native controls and flowbite's Toggle in
+`tokens.css`, and `TimeField` (`tests/native-controls.geometry.test.ts`,
+`tests/toggle.geometry.test.ts`, `tests/TimeField.test.ts`,
+`tests/time-field.geometry.test.ts`). No reader looks for the plugin in a
+host's stylesheet or for a browser's time input: that is held by review.
 
 ## Checking in a browser
 
@@ -906,6 +968,7 @@ Before shipping a UI change, ask:
   an item's status and count each shown once?
 - At 390px, does every register read as labelled cards, and does every
   sorted register offer "Sort by"?
-- Does every date show a time only if a time was recorded?
+- Does every date show a time only if a time was recorded, and is a time of
+  day a `TimeField` and a missing value an `EmptyValue`?
 - Does a long value break only as Long values allows, and does any text
   state the obvious?

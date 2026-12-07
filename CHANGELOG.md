@@ -1,5 +1,100 @@
 # Changelog
 
+## 0.51.0 - app-wide patterns: one list scroller, the tab strip's fade, native controls, TimeField, EmptyValue
+
+### Added
+
+- `TimeField` (`gawdux/primitives`): a time of day on the 24-hour clock. A
+  browser's own time input cannot be held to 24 hours (Chromium draws the
+  reader's locale, "06:00 AM", and ignores the page's `lang`), so a page's
+  schedule fields disagreed with the same page's "06:00 to 20:00". The field
+  is the house's input (`.form-input`) holding text it reads (`parseTime`,
+  `stepTime`, `timeMinutes`, `timeOfMinutes`): `value` is "HH:MM" or empty
+  and bindable, and follows what is typed ("0600", "600", "6", "6:00",
+  "6.00", "18:30"); text that is not a time leaves it empty, as a browser's
+  time input does, and once the field is left draws it invalid with
+  "Enter a time from 00:00 to 23:59." under it (`invalidText`; `invalid` is
+  bindable). The arrow keys step the part the caret is in (the hour, or the
+  minutes by `minuteStep`) and Page Up and Page Down the hour, around the
+  day. It is a spin button to assistive technology, labelled by the page's
+  `<label for={id}>` (or `label`); `name` posts the value; it is a 44px
+  target on a touch pointer. Tests: `tests/time-field.test.ts`,
+  `tests/TimeField.test.ts`, `tests/time-field.geometry.test.ts`.
+- `EmptyValue` (`gawdux/primitives`) and `.gawdux-empty-value`: the house's
+  one empty value. A host's placeholder for a missing value (a lone dash) was
+  drawn in full ink, and in a readout's monospace face the glyph is narrower
+  and sits low, so an empty cell read as an underscore. EmptyValue draws the
+  host's mark (`mark`) as a rule one em wide in the muted ink of an empty
+  value (`--gawdux-text-empty`, new: gray-300, gray-600 in dark) at the
+  middle of the text's x-height, the same in both faces; the mark stays in
+  the text for a copy and a screen reader. `ReadonlyField` draws its missing
+  value this way when its `emptyText` is a lone mark (`isEmptyValueMark`).
+  Tests: `tests/EmptyValue.test.ts`, `tests/empty-value.geometry.test.ts`.
+- `--gawdux-control-accent` and `--gawdux-toggle-track-off`, the tokens of
+  the native controls below.
+
+### Fixed
+
+- A list's column heads stick to its one scroller whatever wrapper the
+  host's table brings. flowbite's `Table` wraps its table in
+  `div.relative.overflow-x-auto`, which stood between `.list-table-scroll`
+  and the table, became the heads' scroll box and never scrolled, so the
+  heads rode away with the rows; and the heads stuck only on a table carrying
+  `.list-table`. Any box between the scroller and its table is now a plain
+  block (unlayered, above a host's utility), and the heads of the list's own
+  table stick whatever its class; a table inside a row keeps its heads with
+  its row. No host page changes. `tests/list-sticky-heads.geometry.test.ts`.
+- A tab strip that scrolls shows its start fade. It rested every tab at its
+  8px padding, so the tab before lay wholly out of sight and the fade drew
+  over empty padding. While it scrolls it now rests a tab 0.75rem past the
+  fade (`scroll-padding-inline-start`), so the tab before is cut at the edge
+  inside the fade; the open tab stays whole and clear of the fades.
+  `tests/page-tabs-strip.geometry.test.ts`.
+- The focus on a positioned control in a tab panel scrolls the panel, never
+  the page's tab shell. flowbite's `Toggle` draws its checkbox `sr-only` in a
+  label that is not positioned, so it was placed against PageTabs' shell,
+  outside the panel's scroller, and its focus scrolled the shell (about
+  920px), carrying the tab strip off the page. The house's scrollers
+  (`.scroll-surface`, `.tab-fill-scroll`, `.list-table-scroll`,
+  EditablePageScaffold's body) now place what they hold, and `.page-fill`
+  clips without being a scroller. `tests/page-tabs-focus.geometry.test.ts`.
+- Native checkboxes and radios take the theme and the house blue: in dark
+  they drew light, and checked they drew Chromium's own blue. Every native
+  checkbox and radio now takes `--gawdux-control-accent` (blue-600, blue-500
+  in dark) and, in dark, the dark colour scheme.
+  `tests/native-controls.geometry.test.ts`.
+- flowbite's `Toggle` reads its state at 3:1 and rings for the keyboard only,
+  by tokens.css rules keyed on its markup, so every call site takes them: off,
+  its track is `--gawdux-toggle-track-off`, 3:1 or more from a card and from
+  its white knob in light and dark (a gray-200 track and a white knob on a
+  white card read about 1.2:1); its focus ring no longer shows after a press;
+  its label places its checkbox. `tests/toggle.geometry.test.ts`.
+- A register in a card reads as cards with one inset on all four sides (the
+  cards stood 2px under the header band and above the bottom edge), its
+  labels in ReadonlyField's style (they were 11px, semibold and muted beside
+  12px regular labels on the same tab), and an opened row's detail drawn as
+  the lower part of its row's card, not as a band between two cards.
+  `tests/phone-cards.geometry.test.ts`.
+- The bar's count shares the acts' line at or below 1024px, so the bar is
+  no taller with it (it grew from 52px to 76px): the count at the start, the
+  acts centred after it, the count's words ending in an ellipsis before the
+  acts take a line of their own. `tests/command-bar-progress.geometry.test.ts`.
+- What a command drawer holds starts at its start edge; only the decision's
+  own words (`.page-command-drawer-title`, `-message`, `-code`, `-error`)
+  are centred. A form drawer's label and the line under its field stood
+  centred over a field running from the form's left edge.
+  `tests/command-drawer-align.geometry.test.ts`.
+
+### For a host
+
+- Use `TimeField` in place of `<input type="time">` (`bind:value`, the same
+  "HH:MM" value; `name` for a form post).
+- Use `EmptyValue` (or `.gawdux-empty-value` on a span holding the mark) for
+  a missing value, in place of a dash drawn in full or muted ink of the
+  host's own.
+- Drop a `dark:[color-scheme:dark]` on a checkbox or radio, a `relative` on a
+  Toggle's label, and a form drawer's own `text-left`: the house holds them.
+
 ## 0.50.6 - a bar action is a 44px target on a touch pointer
 
 ### Fixed

@@ -148,6 +148,10 @@
 	   PDF) is never taller than the body and scrolls in its own frame, so
 	   this one draws no second scrollbar for it. */
 	.editable-page-body {
+		/* The box a positioned control in the body is placed against, so its
+		   focus scrolls the body to it (tokens.css, "A scroller places what
+		   it holds"). */
+		position: relative;
 		display: flex;
 		flex-direction: column;
 		flex: 1 1 auto;

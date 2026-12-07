@@ -45,7 +45,7 @@ Supported package subpaths:
 
 - **components**: `AppSidebar`, `SidebarDropdownGroup`, `SidebarFlyout`: the collapsible app navigation shell; `UserMenu`: the top bar's account menu.
 - **shell** (`gawdux/shell`): the app shell kit, the phone shell with it: `AppShell` (the frame), `ShellHeader` (the header row), `ShellSidebar` and `ShellNavigationDrawer` (the side rail and its drawer), `ShellMainColumn`, `ShellRightColumn`, `ShellBarEnd` (the host's controls at the end of the bar along the bottom), `AccountCard` (the account card, a presentation of `UserMenu` a host opts into), `PlaceDoor`, the rail and trail resolver (`resolveRailPlace`, `createAppTrail`), the page heading (`createAppPageHeading`) and the compact switch (`createCompactViewport`, `createCompactFold`). See "The app shell".
-- **primitives**: list and page building blocks: `Breadcrumbs` (the header's trail on one line, folding its middle into a menu), `ListSurface`, `ListQueryBar`, `ListPaginationNav`, `FilterBar` (a list's toolbar; its `sort` is the house phone sort, which `ListSurface` and `ListPageScaffold` pass on)/`FilterPillRow`, `ListPhoneSort` (the same sort for a register in a card, drawn above its table; `DataTable`'s `sort` draws it), `SavedViewsRail` (drawn only with a saved view to choose or a query to save), `MasterDetailShell` (its rail rows `RailRowButton`: the icon on the title line, the meta line under it at the row's edge), `ListPageScaffold`/`EditablePageScaffold`, `PageCommandBar`, `PageCommandBarZones` (the bar's three zones as state an app shell holds, for `PageFrame`), `PageTabs` (its status after its strip, never over a tab, in a space of its own while the strip scrolls; its open tab kept in view; each tab an icon and its label from `TabTitle`, the icons alone while the labels do not fit the strip's box), `fitLabels` (a row of labelled controls, a tab strip or a strip with its tools, shows its labels while they fit its own box and its icons alone when they do not, a tool then the house icon button and a choice its short value), `scrollEdges` (anything that scrolls sideways fades at the edge where more of it lies, one way: a tab strip, a row of filter pills, a drawing in its box), `FormField`, `ReadonlyField`, `CardContainer`, and more.
+- **primitives**: list and page building blocks: `Breadcrumbs` (the header's trail on one line, folding its middle into a menu), `ListSurface`, `ListQueryBar`, `ListPaginationNav`, `FilterBar` (a list's toolbar; its `sort` is the house phone sort, which `ListSurface` and `ListPageScaffold` pass on)/`FilterPillRow`, `ListPhoneSort` (the same sort for a register in a card, drawn above its table; `DataTable`'s `sort` draws it), `SavedViewsRail` (drawn only with a saved view to choose or a query to save), `MasterDetailShell` (its rail rows `RailRowButton`: the icon on the title line, the meta line under it at the row's edge), `ListPageScaffold`/`EditablePageScaffold`, `PageCommandBar`, `PageCommandBarZones` (the bar's three zones as state an app shell holds, for `PageFrame`), `PageTabs` (its status after its strip, never over a tab, in a space of its own while the strip scrolls; its open tab kept in view; each tab an icon and its label from `TabTitle`, the icons alone while the labels do not fit the strip's box), `fitLabels` (a row of labelled controls, a tab strip or a strip with its tools, shows its labels while they fit its own box and its icons alone when they do not, a tool then the house icon button and a choice its short value), `scrollEdges` (anything that scrolls sideways fades at the edge where more of it lies, one way: a tab strip, a row of filter pills, a drawing in its box), `FormField`, `ReadonlyField`, `TimeField` (a time of day on the 24-hour clock), `EmptyValue` (the house's one empty value), `CardContainer`, and more.
 - **detail and table primitives**: `StatTile`/`StatTileStrip` (a detail overview's KPI tiles: label, value, meta, icon, a state tone, a go-to icon drill-down; the strip wraps and never clips), `SectionLink` (the go-to-section arrow, no words, at the top right of a card header or tile; `CardContainer` takes it as `link`), `IconButton` (the house's icon action, flat in light and dark, named by its tooltip; `danger` turns red only on hover; `size="md"` in a header, a 44px target on a phone; a glyph as its children), `DataTable` (a `TableContainer` with column definitions, `SortableHeadCell` headers, cells from a snippet, each labelled with its column, and the house empty row; every register's table reads as labelled cards on a phone, tokens.css "A register on a phone"), `IconLabel` (an icon and a word, the shape of a cue), `StatusBadge` (a coloured word, optionally with an icon), `HeaderStatus` (a pane header's state: the status chip, always, and a lock beside it while the viewer cannot edit, the reason in its tooltip), `TableContainer`, `SortableHeadCell`, `HeadCell` (the labelled, non-sortable header of a hand-built table, with an optional column icon), `EmptyStateRow`, `CollectionEmptyState`.
 - **alert-ops**: `AlertOpsConsole`, the Alert Operations surface (alert groups, detail, silences), transport-agnostic. Its tabs carry icons; its denied and unavailable states are the house `CollectionEmptyState` on the page surface, and with `healthBar={false}` the host's bar carries status and Refresh, so the unavailable state offers no Retry of its own.
 - **admin** (`gawdux/admin`): tenant-administration blocks, presentation only (the host loads, authorizes and performs every change): `MemberAccessCard`, `SecurityActivityList`, `AuditHistoryTable`, `RoleMembersCard` (who holds a Role: a quiet trash icon raises the removal for the host to confirm, a picker adds), and the AI + Bots blocks: `AiUsageReport` (totals as tiles, `AiUsageBars` per day, one share-bar card per breakdown; turns and tokens, never money), `BotRail` (bots with avatar, role and one state, for every tab that picks a bot first), `BotIdentityHeader`, `BotConfigView` (a config read, the other half of `BotConfigFields`' edit), `BotContextCard` (the composed block a bot reads, by parts), `BotToolAccess`.
@@ -707,7 +707,10 @@ remount the presentation; hosts must give a new decision a new id.
 `DiscardNavigationCommandSurface` is the same drawer, worded for unsaved
 changes ("Keep editing", the destination's confirm), and `CommandDrawer` is
 the house drawer for a decision that takes words or fields. None has chrome
-of its own or a shadow. The surface supplies guarded callbacks; the host still
+of its own or a shadow. What a drawer holds starts at its start edge (a
+field's label, the field, a line under it); only the decision's own words
+are centred: `.page-command-drawer-title`, `-message`, `-code` and `-error`.
+A form body needs no `text-left` of its own. The surface supplies guarded callbacks; the host still
 owns the action, authorization and outcome. `ConfirmationCommandRequest`,
 `createPageCommandBarRegistry` and `PageCommandBarZones` are shared exports,
 not host-local copies.
@@ -736,6 +739,93 @@ instance.
 Each act a zone holds itself (a button or a link) is the bar's 36px height
 with a mouse and a 44px target on a touch pointer at or below 1024px
 (tokens.css); the pagination's chevrons are the pill's.
+
+A count in the bar is `PageCommandBarProgress` in the left zone. At or
+below 1024px, where the bar stacks its zones, a count alone in the left
+zone shares the acts' line, so the bar is no taller with it: the count at
+the start, the acts centred after it, the count's words ending in an
+ellipsis (the whole in its tooltip) before the acts take a line of their
+own.
+
+### One scroller per list
+
+A list's scroller (`.list-table-scroll`, which `ListSurface` draws) is the
+one box that scrolls between the list and its table, and the heads of its
+table stick to its top edge, whatever class the table carries. A wrapper the
+host's table brings (flowbite's `Table` wraps its table in
+`div.relative.overflow-x-auto`) is drawn as a plain block there, so a host
+writes flowbite's `Table` in a list as it is. A table inside a row (an
+opened row's detail) keeps its heads with its row and its own scroller.
+
+A scroller places what it holds: the tab panel, a fill tab's scroll, a
+list's scroller and `EditablePageScaffold`'s body are positioned, so a
+control placed absolutely in them (flowbite's `Toggle` draws its checkbox
+`sr-only`) moves with the content and its focus scrolls the scroller, never
+the page's host, which clips without being a scroller (`.page-fill`).
+
+### A register in a card
+
+A table in a detail page's card that reads as cards on a phone
+(`.responsive-card-table`) stands its cards the compact inset (8px) from
+the card's edges on all four sides: under its header band, from its sides,
+above its bottom edge. Every card's labels, a list's and a card's, are
+ReadonlyField's (`.readonly-label`). An opened row's detail (a cell spanning
+the columns, `data-card="detail"`, in a row of its own after its row) is
+the lower part of its row's card: no gap above it, the card's edge and
+bottom corners around it.
+
+### Native controls and flowbite's Toggle
+
+The house loads no forms plugin; tokens.css holds the native controls it
+draws (Forms):
+
+- every native checkbox and radio takes the house blue checked
+  (`--gawdux-control-accent`) and, in dark, the dark colour scheme, so no
+  host sets `dark:[color-scheme:dark]` of its own;
+- flowbite's `Toggle`, by rules keyed on its markup: off, its track is
+  `--gawdux-toggle-track-off`, 3:1 or more from a card and from its knob in
+  light and dark (WCAG 1.4.11); its focus ring shows for the keyboard only;
+  its label places its checkbox, so no host sets `relative` on it.
+
+### TimeField
+
+A time of day on the 24-hour clock. A browser's time input cannot be held
+to 24 hours (Chromium draws the reader's locale, "06:00 AM"), so a time is
+`TimeField` in place of `<input type="time">`:
+
+```svelte
+<label for="opens" class="form-label">Opens</label>
+<TimeField id="opens" name="opens" bind:value={window.start} bind:invalid minuteStep={15} />
+```
+
+`value` is "HH:MM" or empty, as a browser's time input gives it. It reads
+"0600", "600", "6", "6:00", "6.00" and "18:30" as they are typed, takes
+the value's shape once left, steps the part the caret is in with the arrow
+keys (the hour, or the minutes by `minuteStep`; Page Up and Page Down the
+hour), and once left with text that is not a time draws itself invalid and
+says so under the field (`invalidText`; `invalid` is bindable, so a page
+holds its save). It is a spin button labelled by the page's
+`<label for={id}>` or by `label`, a 44px target on a touch pointer, and
+`name` posts its value. `parseTime`, `stepTime`, `timeMinutes` and
+`timeOfMinutes` are its reading, exported.
+
+### An empty value
+
+A missing value is drawn one way: `EmptyValue` with the host's placeholder
+(a lone dash), or `.gawdux-empty-value` on a span holding it.
+
+```svelte
+<TableBodyCell data-label="Required by">
+  {#if release.requiredBy}{release.requiredBy}{:else}<EmptyValue mark={BLANK} />{/if}
+</TableBodyCell>
+```
+
+It draws a rule one em wide in the muted ink of an empty value
+(`--gawdux-text-empty`) at the middle of the text's x-height, the same in
+the body's face and a readout's monospace face (where a dash glyph sits
+low and reads as an underscore); the mark stays in the text for a copy and
+a screen reader. `ReadonlyField` draws its missing value this way when its
+`emptyText` is a lone mark (`isEmptyValueMark`).
 
 ### A register's phone sort
 

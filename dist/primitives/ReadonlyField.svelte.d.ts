@@ -14,7 +14,9 @@ interface $$__sveltets_2_IsomorphicComponent<Props extends Record<string, any> =
 declare const ReadonlyField: $$__sveltets_2_IsomorphicComponent<{
     label: string;
     value?: unknown;
-    emptyText?: string;
+    /** What a missing value reads: a lone mark (a dash) is drawn as the
+            house's empty value (EmptyValue), muted at the text's middle; words
+            read as words. */ emptyText?: string;
     className?: string;
 }, {
     [evt: string]: CustomEvent<any>;

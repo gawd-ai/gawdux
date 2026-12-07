@@ -35,10 +35,11 @@
 
 	It renders the house `.page-command-drawer` (tokens.css),
 	the same element `PageCommandBarConfirm` renders: drawer and bar read as
-	one surface that opened up out of the bar. Its text is centred like every
-	bar decision; a form body sets `text-left` on itself. Titles, messages and
-	errors inside it use `.page-command-drawer-title`, `-message` and
-	`-error`. It is the only presentation: a drawer has no chrome of its own
+	one surface that opened up out of the bar. What it holds starts at its
+	start edge (a field's label, the field, a line under it); the decision's
+	own words are centred like every bar decision's: titles, messages, codes
+	and errors inside it use `.page-command-drawer-title`, `-message`, `-code`
+	and `-error`. It is the only presentation: a drawer has no chrome of its own
 	and no shadow. Its Cancel and act are PageCommandBarPair's.
 
 	## Focus
