@@ -566,6 +566,8 @@
 	.list-table-scroll .list-table-frame {
 		overflow: visible;
 	}
+	/* A wrapper the host's table brings with it is held the same way, outside
+	   the layer ("One scroller per list" below), above the host's utility. */
 
 	.list-page-footer {
 		@apply shrink-0 border-t px-4 py-3;
@@ -646,7 +648,10 @@
 	.list-table :where(thead, tbody) > :not([hidden]) ~ :not([hidden]) {
 		border-color: var(--gawdux-table-separator) !important;
 	}
-	.list-table-scroll .list-table thead th {
+	/* The list's own table's heads, whatever class the host's table carries
+	   (flowbite's Table carries none of the library's): a table inside a row
+	   (an opened row's detail) keeps its heads with its row. */
+	.list-table-scroll :is(.list-table, table:not(table table)) > thead th {
 		@apply sticky top-0 z-10;
 		background-color: var(--gawdux-surface-card-header);
 	}
@@ -772,6 +777,21 @@
 	.list-query-inline-field > .form-label {
 		@apply mb-0 whitespace-nowrap;
 	}
+}
+
+/* ---------- One scroller per list ----------
+   A list's scroller (`.list-table-scroll`) is the one box that scrolls
+   between the list and its table, and its table's heads stick to its top
+   edge (above). A wrapper the host's table brings with it is no scroller:
+   flowbite's Table wraps its table in `div.relative.overflow-x-auto`, which
+   stood between the scroller and the table, became the heads' scroll box,
+   grew with the rows and never scrolled, so the heads rode away with the
+   rows on every list a host draws with flowbite's Table. Any box between
+   the scroller and its table (inside no table, holding one) is a plain
+   block; a box inside a row (an opened row's detail) keeps its own
+   scroller. Unlayered, so it is above the host's overflow utility. */
+.list-table-scroll :not(table *):has(table) {
+	overflow: visible;
 }
 
 /* ---------- Column header icons ---------- */
