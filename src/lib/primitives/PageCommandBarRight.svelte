@@ -10,6 +10,8 @@
 		type PageTabHost,
 		type PageTabScope
 	} from './page-chrome';
+	import ClockBridge from './ClockBridge.svelte';
+	import { CLOCK_SCOPE_CONTEXT, type ClockScopeState } from './clock-scope.svelte';
 
 	let {
 		children,
@@ -27,6 +29,15 @@
 	const bar = getContext<PageCommandBarContext | undefined>(PAGE_COMMAND_BAR_CONTEXT);
 	const tabs = getContext<PageTabHost | undefined>(PAGE_TAB_CONTEXT);
 	const openTab = tabs?.open ?? readable<string | null>(null);
+	// The page frame draws the bar outside the page, where the page's clock
+	// does not reach: what stands in a ClockScope goes to the bar wrapped in
+	// it, so a ClockNote or an Instant there reads the page's clock.
+	const clock = getContext<ClockScopeState | undefined>(CLOCK_SCOPE_CONTEXT);
+	/** What the zone registers: the host's snippet, carrying the page's clock. */
+	function content(): Snippet | null {
+		if (!children) return null;
+		return clock ? clocked : children;
+	}
 	/** Whether these acts show while `open` is the page's open tab. */
 	function present(open: string | null): boolean {
 		return !tabs || showsOnTab(tab, open);
@@ -34,7 +45,7 @@
 	// Register WITH the snippet so the bar fills in the same render batch as
 	// the page (see PageCommandBarCenter).
 	// svelte-ignore state_referenced_locally -- initial value is intended; the $effect below tracks changes
-	const registrationId = bar?.register('right', children ?? null, present(get(openTab)));
+	const registrationId = bar?.register('right', content(), present(get(openTab)));
 
 	// Released on every destroy, even one in the flush that created this
 	// component (see PageCommandBarCenter).
@@ -43,9 +54,13 @@
 	});
 
 	$effect(() => {
-		if (registrationId) bar?.update(registrationId, children ?? null, present($openTab));
+		if (registrationId) bar?.update(registrationId, content(), present($openTab));
 	});
 </script>
+
+{#snippet clocked()}
+	<ClockBridge clock={clock!}>{@render children?.()}</ClockBridge>
+{/snippet}
 
 {#if !bar && children && present($openTab)}
 	{@render children()}

@@ -82,9 +82,21 @@ export {
 	formatRelativeDate,
 	formatAbsoluteDateTime,
 	formatAuditDateTime,
-	formatAuditDateTimeText
+	formatAuditDateTimeText,
+	formatInstant,
+	instantOf,
+	sameTimeZone,
+	straddlesOffsetChange,
+	zoneAbbreviation,
+	zoneWords
 } from './temporal';
-export type { AuditDateTimeParts } from './temporal';
+export type {
+	AuditDateTimeParts,
+	InstantFormatOptions,
+	InstantInput,
+	InstantRange,
+	InstantShape
+} from './temporal';
 
 export { createActiveSubitemStylesheet, DEFAULT_PALETTE } from './active-subitem-stylesheet';
 export type {

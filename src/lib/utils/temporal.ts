@@ -8,7 +8,11 @@
  *   the day it says, in every zone on earth.
  *
  *   An **instant** is a moment — a record, an audit entry. It arrives as
- *   an ISO-8601 timestamp and is rendered in the reader's zone, named.
+ *   an ISO-8601 timestamp and is rendered in a zone that is named: once for
+ *   a surface whose times share its clock (zoneWords, the surface's note),
+ *   or on the time itself by its abbreviation (zoneAbbreviation) when it is
+ *   in another zone, when the surface's times straddle a change of offset
+ *   (straddlesOffsetChange), and in a stamp that leaves the page.
  *
  * Rendering a calendar date as an instant is the defect this file prevents:
  * it invents a midnight nobody recorded, and then the zone conversion moves
@@ -123,15 +127,34 @@ const ABSOLUTE_DATE_TIME_FORMATTER = new Intl.DateTimeFormat(undefined, {
   second: "numeric",
 });
 
+const SHORT_MONTH_DAY_IN_ZONE = new Map<string, Intl.DateTimeFormat>();
+
+function shortMonthDay(timeZone: string | undefined): Intl.DateTimeFormat {
+  if (!timeZone) return SHORT_MONTH_DAY_FORMATTER;
+  let formatter = SHORT_MONTH_DAY_IN_ZONE.get(timeZone);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(undefined, {
+      month: "short",
+      day: "numeric",
+      timeZone,
+    });
+    SHORT_MONTH_DAY_IN_ZONE.set(timeZone, formatter);
+  }
+  return formatter;
+}
+
 /**
  * Recency-first display ("just now", "3h ago", "yesterday", then a short
  * date) — the Documents list dialect, shared so every list surface says
  * recency the same way. Pair with formatAbsoluteDateTime in a `title` so the
- * exact timestamp is always one hover away.
+ * exact timestamp is always one hover away. Past a week it says the day,
+ * which is the day in `timeZone` when one is given (a surface's clock), else
+ * the runtime's.
  */
 export function formatRelativeDate(
   iso: string | null | undefined,
   nowMs: number = Date.now(),
+  opts: { timeZone?: string } = {},
 ): string {
   if (!iso) return "";
   // A calendar date carries no moment, so "3h ago" would be invented. Say the day.
@@ -148,7 +171,7 @@ export function formatRelativeDate(
   if (diffDay === 1) return "yesterday";
   if (diffDay < 7) return `${diffDay}d ago`;
   try {
-    return SHORT_MONTH_DAY_FORMATTER.format(date);
+    return shortMonthDay(opts.timeZone).format(date);
   } catch {
     return iso;
   }
@@ -239,4 +262,307 @@ export function formatAuditDateTimeText(
   const { date, time, zone } = formatAuditDateTime(iso, opts);
   if (!date) return "";
   return `${date} ${time} ${zone}`.trim();
+}
+
+/* ---------- A surface names its clock once ----------
+ *
+ * A surface (a page, a tab, a card, a report) names its zone once, where the
+ * reader meets its times, and every time on it then reads bare. A time names
+ * its own zone, by its abbreviation, only when it is in another zone, when
+ * the surface's times straddle a change of the zone's offset (daylight
+ * saving: 01:30 EDT and 01:30 EST are an hour apart), and when it leaves the
+ * page (its full stamp, formatAuditDateTimeText). The helpers below are the
+ * words, the abbreviation, the shapes and the straddle decision that
+ * ClockScope, Instant and ClockNote (gawdux/primitives) are made of.
+ */
+
+/** A value that names an instant: an ISO-8601 string, a Date or epoch milliseconds. */
+export type InstantInput = string | Date | number;
+
+/** The span a surface shows (a report's window), for straddlesOffsetChange. */
+export interface InstantRange {
+  from: InstantInput;
+  to: InstantInput;
+}
+
+/**
+ * The moment a value names, or null: nothing, text that is not a time, and
+ * a calendar date (a day names no moment) are null.
+ */
+export function instantOf(
+  value: InstantInput | null | undefined,
+): Date | null {
+  if (value === null || value === undefined || value === "") return null;
+  if (typeof value === "string" && calendarDateOf(value)) return null;
+  const d = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+const CANONICAL_ZONES = new Map<string, string>();
+
+/** The runtime's own name for a zone (a link resolves to its zone), or the name given. */
+function canonicalZone(timeZone: string): string {
+  let canonical = CANONICAL_ZONES.get(timeZone);
+  if (canonical === undefined) {
+    try {
+      canonical = new Intl.DateTimeFormat("en", {
+        timeZone,
+      }).resolvedOptions().timeZone;
+    } catch {
+      canonical = timeZone;
+    }
+    CANONICAL_ZONES.set(timeZone, canonical);
+  }
+  return canonical;
+}
+
+/**
+ * Whether two zone names are one clock: America/Montreal is a link to
+ * America/Toronto, so a Toronto time on a Montreal surface reads bare, while
+ * America/New_York keeps the same hours today and is another zone.
+ */
+export function sameTimeZone(a: string, b: string): boolean {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  return canonicalZone(a) === canonicalZone(b);
+}
+
+const OFFSET_FORMATTERS = new Map<string, Intl.DateTimeFormat>();
+
+/** The zone's offset from UTC at an instant, in minutes (east positive), or null. */
+function zoneOffsetMinutes(timeZone: string, at: Date): number | null {
+  let formatter = OFFSET_FORMATTERS.get(timeZone);
+  try {
+    if (!formatter) {
+      formatter = new Intl.DateTimeFormat("en-US", {
+        timeZone,
+        hourCycle: "h23",
+        year: "numeric",
+        month: "numeric",
+        day: "numeric",
+        hour: "numeric",
+        minute: "numeric",
+        second: "numeric",
+      });
+      OFFSET_FORMATTERS.set(timeZone, formatter);
+    }
+    const parts = formatter.formatToParts(at);
+    const get = (type: Intl.DateTimeFormatPartTypes): number =>
+      Number(parts.find((p) => p.type === type)?.value ?? NaN);
+    const wall = Date.UTC(
+      get("year"),
+      get("month") - 1,
+      get("day"),
+      get("hour") % 24,
+      get("minute"),
+      get("second"),
+    );
+    const offset = Math.round(
+      (wall - Math.floor(at.getTime() / 1000) * 1000) / 60_000,
+    );
+    return Number.isFinite(offset) ? offset : null;
+  } catch {
+    return null;
+  }
+}
+
+/** An offset as UTC's: "UTC-05:00", "UTC+05:30", "UTC" at zero. */
+function offsetWords(minutes: number): string {
+  if (minutes === 0) return "UTC";
+  const sign = minutes < 0 ? "-" : "+";
+  const whole = Math.abs(minutes);
+  const hh = String(Math.floor(whole / 60)).padStart(2, "0");
+  const mm = String(whole % 60).padStart(2, "0");
+  return `UTC${sign}${hh}:${mm}`;
+}
+
+/** The zone's name as Intl gives it in `style`, or "" where it has none. */
+function zoneNameAt(
+  timeZone: string,
+  at: Date,
+  style: "longGeneric" | "long",
+  locale: string,
+): string {
+  try {
+    return (
+      new Intl.DateTimeFormat(locale, { timeZone, timeZoneName: style })
+        .formatToParts(at)
+        .find((p) => p.type === "timeZoneName")?.value ?? ""
+    );
+  } catch {
+    return "";
+  }
+}
+
+/** The city of an IANA name: its last part, its underscores as spaces. */
+function cityOf(timeZone: string): string {
+  const slash = timeZone.lastIndexOf("/");
+  if (slash < 0) return "";
+  return timeZone.slice(slash + 1).replace(/_/g, " ");
+}
+
+/** What Intl says for a zone it has no name for: an offset ("GMT-05:00"). */
+const OFFSET_NAME_RE = /^(?:GMT|UTC)(?:[+−-]|$)/;
+
+/**
+ * A zone in words, for a person: its generic name and its city, "Eastern
+ * Time (Montreal)" for America/Montreal, "Central European Time (Paris)".
+ * The city comes from the name given (Intl resolves Montreal to Toronto),
+ * and is left out when the name already says it ("Moscow Standard Time").
+ * UTC and its aliases read "UTC"; a zone Intl has no name for reads its
+ * offset as UTC's ("UTC-05:00" for Etc/GMT+5); a name the runtime does not
+ * know reads as given, and no name reads "". This is what a surface's clock
+ * note says ("Times in Eastern Time (Montreal)", ClockNote).
+ */
+export function zoneWords(
+  timeZone: string,
+  opts: { locale?: string; at?: InstantInput } = {},
+): string {
+  if (!timeZone) return "";
+  if (!isValidTimeZone(timeZone)) return timeZone;
+  if (canonicalZone(timeZone) === "UTC") return "UTC";
+  const at = instantOf(opts.at) ?? new Date();
+  const locale = opts.locale ?? "en";
+  const name =
+    zoneNameAt(timeZone, at, "longGeneric", locale) ||
+    zoneNameAt(timeZone, at, "long", locale);
+  if (!name || OFFSET_NAME_RE.test(name)) {
+    const offset = zoneOffsetMinutes(timeZone, at);
+    return offset === null ? timeZone : offsetWords(offset);
+  }
+  const city = /^Etc\//i.test(timeZone) ? "" : cityOf(timeZone);
+  if (!city || name.toLowerCase().includes(city.toLowerCase())) return name;
+  return `${name} (${city})`;
+}
+
+/**
+ * The zone's abbreviation at an instant: "EST" or "EDT" for Montreal either
+ * side of a change, "GMT+1" where the runtime has no letters for it. It is
+ * the zone the full stamp carries (formatAuditDateTimeText), so a time and
+ * its title agree. A day, nonsense or an unknown zone give "".
+ */
+export function zoneAbbreviation(
+  timeZone: string,
+  at: InstantInput | null | undefined,
+): string {
+  const instant = instantOf(at);
+  if (!instant || !timeZone) return "";
+  return formatAuditDateTime(instant, { timeZone }).zone;
+}
+
+/** One day: the step a range is read at, finer than any two changes of offset. */
+const DAY_MS = 86_400_000;
+/** At most this many readings of a long range: its step widens past a day. */
+const RANGE_READINGS = 2_000;
+
+function isRange(
+  times: Iterable<InstantInput | null | undefined> | InstantRange,
+): times is InstantRange {
+  return (
+    typeof times === "object" &&
+    times !== null &&
+    !(Symbol.iterator in times) &&
+    "from" in times &&
+    "to" in times
+  );
+}
+
+/**
+ * Whether times shown on one surface straddle a change of the zone's offset
+ * (daylight saving), so that bare they could read as one clock when they are
+ * not: 2026-11-01 01:30 EDT and 01:30 EST are an hour apart. A surface whose
+ * times straddle one gives every time its abbreviation.
+ *
+ * Give it the instants the surface shows (any that are not a moment, a day
+ * included, are left out) and it answers whether they hold more than one
+ * offset; or give it the range the surface shows (`{ from, to }`, a report's
+ * window) and it answers whether the offset changes anywhere in it, a range
+ * with the same offset at both ends and two changes inside it included. A
+ * zone the runtime does not know never straddles.
+ */
+export function straddlesOffsetChange(
+  timeZone: string,
+  times: Iterable<InstantInput | null | undefined> | InstantRange,
+): boolean {
+  if (!isValidTimeZone(timeZone)) return false;
+  if (isRange(times)) {
+    const from = instantOf(times.from);
+    const to = instantOf(times.to);
+    if (!from || !to) return false;
+    const start = Math.min(from.getTime(), to.getTime());
+    const end = Math.max(from.getTime(), to.getTime());
+    const first = zoneOffsetMinutes(timeZone, new Date(start));
+    const step = Math.max(DAY_MS, Math.ceil((end - start) / RANGE_READINGS));
+    for (let t = start + step; t < end; t += step)
+      if (zoneOffsetMinutes(timeZone, new Date(t)) !== first) return true;
+    return zoneOffsetMinutes(timeZone, new Date(end)) !== first;
+  }
+  let first: number | null = null;
+  for (const value of times) {
+    const at = instantOf(value);
+    if (!at) continue;
+    const offset = zoneOffsetMinutes(timeZone, at);
+    if (offset === null) continue;
+    if (first === null) first = offset;
+    else if (offset !== first) return true;
+  }
+  return false;
+}
+
+/**
+ * The shapes a time is shown in, on the stamp's 24-hour clock:
+ * - `time`: "17:55", a time of day where the day goes without saying;
+ * - `datetime`: "2026-11-03 17:55";
+ * - `stamp`: "2026-11-03 17:55:07", to the second;
+ * - `relative`: "3h ago", which names no zone (past a week, the day in the zone).
+ */
+export type InstantShape = "time" | "datetime" | "stamp" | "relative";
+
+export interface InstantFormatOptions {
+  /** The zone the time reads in; the runtime's when absent. */
+  timeZone?: string;
+  /** Its shape (InstantShape); `datetime` when absent. */
+  shape?: InstantShape;
+  /** Whether it carries its zone's abbreviation ("01:30 EST"); never for `relative`. */
+  zoned?: boolean;
+  /** The clock a `relative` time is read against, in epoch milliseconds. */
+  now?: number;
+}
+
+/**
+ * A time in one of its shapes, bare ("2026-11-01 01:30") or with its zone's
+ * abbreviation ("2026-11-01 01:30 EST"). Bare is right only where the
+ * surface names its clock once (ClockScope, ClockNote); Instant decides
+ * which for a page. A calendar date reads as its day (yyyy-mm-dd) whatever
+ * the zone, and nothing or nonsense reads "".
+ */
+export function formatInstant(
+  value: InstantInput | null | undefined,
+  opts: InstantFormatOptions = {},
+): string {
+  if (typeof value === "string") {
+    const day = calendarDateOf(value);
+    if (day) return day;
+  }
+  const at = instantOf(value);
+  if (!at) return "";
+  const { timeZone, shape = "datetime", zoned = false } = opts;
+  if (shape === "relative")
+    return formatRelativeDate(
+      at.toISOString(),
+      opts.now ?? Date.now(),
+      timeZone ? { timeZone } : {},
+    );
+  const { date, time, zone } = formatAuditDateTime(
+    at,
+    timeZone ? { timeZone } : {},
+  );
+  if (!date) return "";
+  const body =
+    shape === "time"
+      ? time.slice(0, 5)
+      : shape === "stamp"
+        ? `${date} ${time}`
+        : `${date} ${time.slice(0, 5)}`;
+  return zoned && zone ? `${body} ${zone}` : body;
 }

@@ -77,6 +77,10 @@
 	/* An empty value's mark (EmptyValue, "An empty value"): muted, gray-300
 	   (gray-600 in dark). */
 	--gawdux-text-empty: rgb(209 213 219);
+	/* A surface's clock note (ClockNote, "A surface names its clock once"):
+	   gray-600 (gray-300 in dark), 4.5:1 or more on the command bar, a
+	   card's header and a card in both themes. */
+	--gawdux-clock-note-text: rgb(75 85 99);
 	/* Borders */
 	--gawdux-border: var(--color-gray-200);
 	--gawdux-table-separator: rgb(229 231 235 / 0.68);
@@ -218,6 +222,7 @@
 	--gawdux-text-success: var(--color-green-400);
 	--gawdux-text-accent: var(--color-blue-400);
 	--gawdux-text-empty: rgb(75 85 99);
+	--gawdux-clock-note-text: rgb(209 213 219);
 	--gawdux-border: var(--color-gray-700);
 	--gawdux-table-separator: rgb(75 85 99 / 0.34);
 	--gawdux-border-input: var(--color-gray-700);
@@ -392,6 +397,34 @@
 		.gawdux-empty-value {
 			background: none;
 		}
+	}
+
+	/* A surface's clock, named once (ClockNote, "A surface names its clock
+	   once"): "Times in Eastern Time (Montreal)" in a meta line's quiet
+	   type, 11px on a 16px line as the bar's count words stand, so it makes
+	   no bar, card header or table head taller than its title; one line,
+	   cut with an ellipsis where its place cannot hold it, the whole in its
+	   title; its ink --gawdux-clock-note-text. */
+	.gawdux-clock-note {
+		display: inline-block;
+		min-width: 0;
+		max-width: 100%;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		vertical-align: middle;
+		font-size: 0.6875rem;
+		line-height: 1rem;
+		font-weight: 400;
+		color: var(--gawdux-clock-note-text);
+	}
+
+	/* A time (Instant) is never broken inside itself ("Long values": a
+	   moment stays whole on one line), and its figures line up in a
+	   column. */
+	.gawdux-instant {
+		white-space: nowrap;
+		font-variant-numeric: tabular-nums;
 	}
 
 	/* Ensure labels inside the Toggle wrapper use the themed text in dark mode */
@@ -1533,26 +1566,32 @@ div.inline-flex.items-center.justify-center.font-medium {
 	/* The bar's count shares the acts' line. Stacked, a count
 	   (PageCommandBarProgress) alone in the left zone took a line of its own
 	   above the acts and the bar grew by a row (52px to 76px). Here the left
-	   zone and the acts are one wrapping row: the count at the start, the
-	   acts centred in the room after it, keeping their width. The count
-	   yields first, its words ending in an ellipsis (the whole in its
-	   tooltip), down to 5rem; only then do the acts take a line of their
-	   own. A right zone that holds something keeps a line of its own. */
-	.page-command-bar:has(> .cmd-bar-left > [data-bar-progress]:only-child) {
+	   zone and the acts are one wrapping row: the count at the start, whole
+	   when the line holds it, and the acts centred in the room after it,
+	   keeping their width (their auto margins take what the count leaves;
+	   an equal share of the room cut words that fit). The count yields
+	   first, its words ending in an ellipsis (the whole in its tooltip),
+	   down to 5rem; only then do the acts take a line of their own. A right
+	   zone that holds something keeps a line of its own.
+	   A surface's clock note (ClockNote) alone in the left zone shares the
+	   line the same way, so naming the clock in the bar makes the bar no
+	   taller (stacked it grew from 52px to 84px). */
+	.page-command-bar:has(> .cmd-bar-left > :is([data-bar-progress], [data-clock-note]):only-child) {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		column-gap: 0.75rem;
 	}
-	.page-command-bar:has(> .cmd-bar-left > [data-bar-progress]:only-child) > .cmd-bar-left {
+	.page-command-bar:has(> .cmd-bar-left > :is([data-bar-progress], [data-clock-note]):only-child) > .cmd-bar-left {
 		flex: 1 1 5rem;
 		min-width: 5rem;
 		max-width: max-content;
 	}
-	.page-command-bar:has(> .cmd-bar-left > [data-bar-progress]:only-child) > .cmd-bar-center {
-		flex: 1 0 auto;
+	.page-command-bar:has(> .cmd-bar-left > :is([data-bar-progress], [data-clock-note]):only-child) > .cmd-bar-center {
+		flex: 0 0 auto;
+		margin-inline: auto;
 	}
-	.page-command-bar:has(> .cmd-bar-left > [data-bar-progress]:only-child) > .cmd-bar-right {
+	.page-command-bar:has(> .cmd-bar-left > :is([data-bar-progress], [data-clock-note]):only-child) > .cmd-bar-right {
 		flex-basis: 100%;
 	}
 }
