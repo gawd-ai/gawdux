@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.53.0 - links to a tenant's pages
+
+### Added
+
+- `tenantPath(slug, path)` and `TENANT_PATH_PREFIX` in `gawdux/utils`.
+  They follow the platform's tenant addresses: every page of a tenant is
+  under `/t/{slug}`, on every hostname. `tenantPath('acme', '/rooms/4')` is
+  `/t/acme/rooms/4`, and `tenantPath('acme')` is the tenant's home.
+  - A path starts with `/`, `?` or `#`. A slug that is not one and a path
+    to another site are refused.
+  - Pure: safe in the browser and on the server.
+  - A host adds its own base path, as for any link.
+
 ## 0.52.1 - a clock note reads whole words on a phone
 
 ### Fixed

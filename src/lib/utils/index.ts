@@ -209,3 +209,6 @@ export {
 	withoutComments
 } from './surface-rules';
 export type { PlainLanguagePhrase } from './surface-rules';
+
+// Links to a tenant's pages: `/t/{slug}` on every hostname
+export { TENANT_PATH_PREFIX, tenantPath } from './tenant-path';

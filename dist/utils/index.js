@@ -25,3 +25,5 @@ export { DiscardNavigationController, DISCARD_NAVIGATION_CONTEXT, navigationTarg
 // The colour theme: one place sets and keeps it (DarkModeToggle, UserMenuThemeRow)
 export { COLOR_THEME_STORAGE_KEY, isDarkTheme, setColorTheme, toggleColorTheme, watchColorTheme } from './color-theme';
 export { ACTION_LABEL_WORDS, drawsTabs, editModesWithoutDiscards, elevationReads, handDrawnCancels, hostChoiceChrome, paddedTabColumns, pageSurfacesOutsideFrame, PLAIN_LANGUAGE_PHRASES, plainLanguageFaults, readableDashes, handDrawnIconCounts, handRolledRailRows, handSetCardPadding, handSizedIcons, insetOverrides, itemActsInCards, miscasedActionLabels, questioningConfirmations, registersWithoutPhoneSort, shadowedFlowbiteImports, statusAmongControls, stockCaptions, surfaceShadows, tabActsOutsideTabHost, tabIconFaults, tabsAfterHistory, takesPhoneSort, untabbedBarActs, unlabelledRegisterCells, unwordedSequenceSorts, vanishingDarkEdges, withoutComments } from './surface-rules';
+// Links to a tenant's pages: `/t/{slug}` on every hostname
+export { TENANT_PATH_PREFIX, tenantPath } from './tenant-path';
