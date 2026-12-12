@@ -106,6 +106,7 @@ describe('the rulebook', () => {
 			'formatAuditDateTimeText',
 			'todayInZone',
 			'zoneWords',
+			'clockNoteForms',
 			'zoneAbbreviation',
 			'straddlesOffsetChange',
 			'clockFaults'
@@ -126,6 +127,13 @@ describe('the rulebook', () => {
 		for (const place of ['command bar', "a card's or a\nsection's header", "a table's head"])
 			expect(clock).toContain(place);
 		expect(clock).toContain('"Times in Eastern Time (Montreal)"');
+		// Where its place cannot hold them: whole words, its forms, never the abbreviation.
+		expect(clock).toContain('the note reads whole words, never\n"Times in Eas…"');
+		expect(clock).toContain('"Eastern Time (Montreal)", then "Eastern Time", then\nthe zone\'s short generic name, "ET" (`clockNoteForms`)');
+		expect(clock).toContain('only its\nshortest form is ever cut with an ellipsis');
+		expect(clock).toContain("It never reads as the zone's\nabbreviation of the moment (EST, EDT)");
+		expect(clock).toContain('Its whole words stay its title and what\na screen reader reads.');
+		expect(clock).toContain('the note gives way through its forms before the title\nwraps');
 		// The three exceptions, each by its abbreviation, and the day.
 		expect(clock).toContain('A time in another zone than the surface');
 		expect(clock).toContain('straddle a change of the zone');

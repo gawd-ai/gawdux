@@ -380,7 +380,7 @@ function offsetWords(minutes: number): string {
 function zoneNameAt(
   timeZone: string,
   at: Date,
-  style: "longGeneric" | "long",
+  style: "longGeneric" | "long" | "shortGeneric",
   locale: string,
 ): string {
   try {
@@ -418,9 +418,25 @@ export function zoneWords(
   timeZone: string,
   opts: { locale?: string; at?: InstantInput } = {},
 ): string {
-  if (!timeZone) return "";
-  if (!isValidTimeZone(timeZone)) return timeZone;
-  if (canonicalZone(timeZone) === "UTC") return "UTC";
+  const words = zoneWordParts(timeZone, opts);
+  if (!words.city) return words.name;
+  return `${words.name} (${words.city})`;
+}
+
+/**
+ * The parts of a zone's words: its name ("Eastern Time", "UTC", an offset
+ * where Intl has no name, the name given where the runtime knows none) and
+ * the city zoneWords adds to it ("" when the name already says it).
+ */
+function zoneWordParts(
+  timeZone: string,
+  opts: { locale?: string; at?: InstantInput },
+): { name: string; city: string; named: boolean } {
+  if (!timeZone) return { name: "", city: "", named: false };
+  if (!isValidTimeZone(timeZone))
+    return { name: timeZone, city: "", named: false };
+  if (canonicalZone(timeZone) === "UTC")
+    return { name: "UTC", city: "", named: false };
   const at = instantOf(opts.at) ?? new Date();
   const locale = opts.locale ?? "en";
   const name =
@@ -428,11 +444,77 @@ export function zoneWords(
     zoneNameAt(timeZone, at, "long", locale);
   if (!name || OFFSET_NAME_RE.test(name)) {
     const offset = zoneOffsetMinutes(timeZone, at);
-    return offset === null ? timeZone : offsetWords(offset);
+    return {
+      name: offset === null ? timeZone : offsetWords(offset),
+      city: "",
+      named: false,
+    };
   }
   const city = /^Etc\//i.test(timeZone) ? "" : cityOf(timeZone);
-  if (!city || name.toLowerCase().includes(city.toLowerCase())) return name;
-  return `${name} (${city})`;
+  if (!city || name.toLowerCase().includes(city.toLowerCase()))
+    return { name, city: "", named: true };
+  return { name, city, named: true };
+}
+
+/** A year: whether a zone keeps one offset is read over the year from now. */
+const YEAR_MS = 366 * 86_400_000;
+
+/**
+ * The words a clock note may say, longest first: what the note gives way
+ * through when its place cannot hold its whole words (ClockNote shows the
+ * longest that fits whole, and cuts the last one only when even it does
+ * not fit).
+ * 1. "Times in Eastern Time (Montreal)", or the host's `label`;
+ * 2. the zone in words, "Eastern Time (Montreal)" (zoneWords);
+ * 3. its generic name without its city, "Eastern Time";
+ * 4. its short generic name as Intl gives it, "ET" ("Moscow Time" for
+ *    Moscow, "France Time" for Paris). Where Intl gives none, the offset
+ *    zoneWords falls back to ("UTC-05:00"), only for a zone that keeps one
+ *    offset all year.
+ * Never the zone's abbreviation of the moment (EST, EDT): on a surface
+ * whose times straddle a change it is wrong for half of them, and so is an
+ * offset of a zone that changes it. A form no shorter than the one before
+ * it is left out, so UTC gives "Times in UTC" and "UTC", and a zone Intl
+ * has no name for "Times in UTC-05:00" and "UTC-05:00".
+ */
+export function clockNoteForms(
+  timeZone: string,
+  opts: { label?: string; locale?: string; at?: InstantInput } = {},
+): string[] {
+  const words = zoneWordParts(timeZone, opts);
+  if (!words.name) return opts.label ? [opts.label] : [];
+  const zone = words.city ? `${words.name} (${words.city})` : words.name;
+  const candidates = [opts.label || `Times in ${zone}`, zone, words.name];
+  if (words.named) {
+    const at = instantOf(opts.at) ?? new Date();
+    const locale = opts.locale ?? "en";
+    const keepsOneOffset = () =>
+      !straddlesOffsetChange(timeZone, {
+        from: at,
+        to: new Date(at.getTime() + YEAR_MS),
+      });
+    const short = zoneNameAt(timeZone, at, "shortGeneric", locale);
+    if (short && !OFFSET_NAME_RE.test(short)) {
+      // A zone that changes its offset never reads as one of its
+      // abbreviations (either side of the year), which Intl gives for some
+      // zones in some locales.
+      const later = new Date(at.getTime() + YEAR_MS / 2);
+      const abbreviation =
+        short === zoneAbbreviation(timeZone, at) ||
+        short === zoneAbbreviation(timeZone, later);
+      if (!abbreviation || keepsOneOffset()) candidates.push(short);
+    } else if (keepsOneOffset()) {
+      const offset = zoneOffsetMinutes(timeZone, at);
+      if (offset !== null) candidates.push(offsetWords(offset));
+    }
+  }
+  const forms: string[] = [];
+  for (const form of candidates) {
+    const before = forms[forms.length - 1];
+    if (form && (before === undefined || form.length < before.length))
+      forms.push(form);
+  }
+  return forms;
 }
 
 /**

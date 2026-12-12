@@ -913,7 +913,16 @@ slot):
 `ClockNote` says "Times in Eastern Time (Montreal)" (`zoneWords`) in a
 meta line's quiet type (`.gawdux-clock-note`, its ink
 `--gawdux-clock-note-text`), on one line; `label` gives it the host's own
-words. It draws nothing outside a scope.
+words. Where its place cannot hold those words it shows the longest of its
+forms that fits whole, "Eastern Time (Montreal)", "Eastern Time", then
+"ET" (`clockNoteForms`), never "Times in Eas…", since a phone cannot open
+a tooltip; only its shortest form is ever cut with an ellipsis, and never
+to the zone's abbreviation of the moment (EST, EDT). Its whole words stay
+its text, its title and what a screen reader reads, and the server draws
+them; in the page the form follows the room the note has, read again on a
+resize and when a web font arrives, so one width shows one form. In a
+card's header the title keeps its words: the note gives way through its
+forms before the title wraps. It draws nothing outside a scope.
 
 `Instant` takes `at` (an ISO string, a Date or epoch milliseconds) and a
 `shape`: `time` ("17:55"), `datetime` ("2026-11-03 17:55", the default),
@@ -950,8 +959,9 @@ A stamp that leaves the page (an export, a copy button) is
 `formatAuditDateTimeText(at, { timeZone })`, which carries its zone.
 `getSurfaceClock()` gives a component the surface's clock (`zone`,
 `straddles`) for what it draws itself, a chart's axis. The helpers
-(`zoneWords`, `zoneAbbreviation`, `straddlesOffsetChange`,
-`formatInstant`, `instantOf`, `sameTimeZone`) are in `gawdux/utils`.
+(`zoneWords`, `clockNoteForms`, `zoneAbbreviation`,
+`straddlesOffsetChange`, `formatInstant`, `instantOf`, `sameTimeZone`)
+are in `gawdux/utils`.
 
 A surface whose bare times no note names, or whose bare times straddle a
 change, is caught two ways: in development the scope says so once in the

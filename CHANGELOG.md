@@ -1,5 +1,68 @@
 # Changelog
 
+## 0.52.1 - a clock note reads whole words on a phone
+
+### Fixed
+
+- A clock note (`ClockNote`) whose place cannot hold "Times in Eastern Time
+  (Montreal)" shows the longest of its forms that fits whole: "Eastern Time
+  (Montreal)", "Eastern Time", then the zone's short generic name, "ET".
+  Beside two acts in the bar at 390 it read "Times in Eas…", and a phone
+  cannot open the tooltip that held the rest. Only the shortest form is ever
+  cut with an ellipsis. It never reads as the zone's abbreviation of the
+  moment (EST, EDT), which is wrong for half the times on a surface that
+  straddles a change, nor as the offset of a zone that changes it. Its whole
+  words stay its text, its title and what a screen reader reads; a shorter
+  form is drawn over them (`data-clock-shown`). The server draws the whole
+  words, and in the page the form follows the room: the note's box keeps the
+  whole words' width in the bar (`--gawdux-clock-note-full`) and the room
+  the title leaves in a header, so no form it shows changes the box it is
+  measured in; it is read again on a resize and when a web font arrives,
+  one width shows one form whichever way the width went, and choosing a
+  form resizes nothing a ResizeObserver watches. The bar is no taller with
+  it at 390 with a mouse or a touch pointer, the note on the acts' line.
+- In a card's header the title keeps its words: the note takes the room the
+  title leaves at the header's end and gives way through its forms, and the
+  title wraps only once the note is down to its shortest
+  (`--gawdux-clock-note-least`). The two shrank together, so at 390 a title
+  broke in two beside the whole words. It holds for `CardContainer`'s header
+  (its tools box beside the go-to icon now carries
+  `card-container-header-tools`) and a `DataTable`'s, whose tools box,
+  holding only the note and the go-to icon, no longer wraps under the title
+  on a phone.
+- `tests/clock-note.geometry.test.ts` (5 new, real Chromium, each shown
+  failing first: the old note was cut to 89px at 390 and from 480 down, the
+  card's title wrapped and the register's head grew from 40px to 64px): at
+  390 beside two wide acts sized like "Add device" and "Retire vehicle",
+  with a mouse and a touch pointer, the note whole, its accessible name the
+  whole words and the bar no taller; widths stepping from 1440 down to 320
+  and back show one settled form per width, the same both ways, with no
+  ResizeObserver loop; a card's header and a register's head at 390 beside
+  a long title keep the title on one line and the header no taller.
+- `tests/temporal.test.ts`: the forms for Montreal (the same either side of
+  a change), UTC, a zone Intl has no name for, Moscow, Regina, a host label
+  and an unknown zone. `tests/rulebook.test.ts` holds the rulebook's new
+  words.
+
+### Added
+
+- `clockNoteForms` (`gawdux/utils`): the words a clock note may say, longest
+  first: "Times in Eastern Time (Montreal)" (or the host's `label`),
+  "Eastern Time (Montreal)", "Eastern Time", "ET"; "Times in UTC" and
+  "UTC" for UTC; "Times in UTC-05:00" and "UTC-05:00" for a zone Intl has no
+  name for. A form no shorter than the one before it is left out.
+
+### Changed
+
+- The rulebook's "A surface names its clock once" and the README say what
+  the note reads where its place cannot hold its words, and name
+  `clockNoteForms`.
+
+### For a host
+
+- Nothing. A host that moved a card header's note into the bar because the
+  title broke on a phone may move it back.
+
 ## 0.52.0 - a surface names its clock once
 
 ### Changed

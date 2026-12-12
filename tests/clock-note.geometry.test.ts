@@ -12,12 +12,26 @@
  * head are as tall with it as without it, the note on the title's line at
  * the header's end, whole, its ink 4.5:1 or more on its surface in light
  * and dark.
+ *
+ * Running in the page, where its place cannot hold its whole words the note
+ * shows the longest of its forms that fits whole ("Eastern Time
+ * (Montreal)", "Eastern Time", "ET"), never "Times in Eas…": at 390 beside
+ * two wide acts (a host's "Add device" and "Retire vehicle") it is whole
+ * and the bar no taller, its whole words still its text, title and
+ * accessible name; from 1440 down to 320 and back each width shows one
+ * form, the same both ways, settled, with no ResizeObserver loop; and in a
+ * card's header or a register's head beside a long title at 390 the title
+ * keeps its one line while the note gives way.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Browser, Page } from 'playwright-core';
-import { GEOMETRY_SKIP, geometry, serverPage } from './support/geometry';
+import { GEOMETRY_SKIP, geometry, livePage, serverPage } from './support/geometry';
 import { contrast, type Rgb } from './support/pixels';
 import Harness from './fixtures/ClockSurfaceHarness.svelte';
+const FIXTURE = 'tests/fixtures/ClockSurfaceHarness.svelte';
+/** What the note may say on a Montreal surface, longest first (clockNoteForms). */
+const FORMS = ['Times in Eastern Time (Montreal)', 'Eastern Time (Montreal)', 'Eastern Time', 'ET'];
+const WHOLE = FORMS[0]!;
 
 let browser: Browser;
 beforeAll(async () => {
@@ -180,6 +194,178 @@ describe.skipIf(GEOMETRY_SKIP !== null)('the clock note', () => {
 			expect(note.right).toBeLessThanOrEqual(got.table.right);
 			expect(note.cut).toBe(false);
 			expect(contrast(note.ink as Rgb, note.surface as Rgb)).toBeGreaterThanOrEqual(4.5);
+			await page.close();
+		}, 60_000);
+	}
+});
+
+/** A live page: the note runs in it, as a host's page does. */
+async function live(
+	width: number,
+	props: Record<string, unknown>,
+	{ touch = false, dark = false } = {}
+): Promise<Page> {
+	const host = touch
+		? ({
+				newPage: async (options: object) =>
+					(await browser.newContext({ ...options, hasTouch: true, isMobile: true })).newPage()
+			} as unknown as Browser)
+		: browser;
+	const page = await livePage(host, Harness, FIXTURE, width, props, dark);
+	// A ResizeObserver loop is said on the window: kept for the test to read.
+	await page.evaluate(() => {
+		const errors: string[] = [];
+		(window as unknown as { noteErrors: string[] }).noteErrors = errors;
+		window.addEventListener('error', (event) => errors.push(String(event.message)));
+	});
+	return page;
+}
+
+const settle = (page: Page) =>
+	page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+
+/** The note as a reader sees it: the form it shows, whether that is cut, and its whole words. */
+async function seen(page: Page) {
+	return page.evaluate(() => {
+		// A page with no note reads its place as an empty box.
+		const note = document.querySelector<HTMLElement>('[data-clock-note]') ?? document.createElement('span');
+		const box = (element: Element) => {
+			const { left, right, top, bottom } = element.getBoundingClientRect();
+			return { left, right, top, bottom };
+		};
+		const bar = document.querySelector('[data-page-frame-bar]')!;
+		const range = (element: Element) => {
+			const r = document.createRange();
+			r.selectNodeContents(element);
+			return new Set([...r.getClientRects()].filter((rect) => rect.width > 0).map((rect) => Math.round(rect.top))).size;
+		};
+		const card = document.querySelector('.card-container-header')!;
+		const table = document.querySelector('.card-header')!;
+		return {
+			shows: note.dataset.clockShown ?? note.textContent,
+			text: note.textContent,
+			title: note.getAttribute('title'),
+			cut: note.scrollWidth > note.clientWidth + 0.5,
+			note: box(note),
+			bar: box(bar),
+			acts: [...bar.querySelectorAll('.cmd-bar-center > button')].map(box),
+			card: box(card),
+			cardTitle: box(card.querySelector('h3')!),
+			cardTitleLines: range(card.querySelector('h3')!),
+			table: box(table),
+			tableTitle: box(table.querySelector('.card-header-title')!),
+			tableTitleLines: range(table.querySelector('.card-header-title')!),
+			pageScrolls: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+			errors: (window as unknown as { noteErrors: string[] }).noteErrors
+		};
+	});
+}
+
+describe.skipIf(GEOMETRY_SKIP !== null)('the clock note in the page, where its place cannot hold its words', () => {
+	for (const touch of [false, true]) {
+		const pointer = touch ? 'a touch pointer' : 'a mouse';
+		it(`shows whole words beside two wide acts at 390, the bar no taller, with ${pointer}`, async () => {
+			const bare = await live(390, { note: 'none', acts: 'wide' }, { touch });
+			const without = await seen(bare);
+			await done(bare, touch);
+			const page = await live(390, { note: 'bar', acts: 'wide' }, { touch });
+			const got = await seen(page);
+			// Never "Times in Eas…": a form, whole, with no ellipsis.
+			expect(got.cut, `"${got.shows}" in ${got.note.right - got.note.left}px`).toBe(false);
+			expect(FORMS).toContain(got.shows);
+			expect(got.shows).not.toBe(WHOLE);
+			// Its whole words stay its text, its title and what a screen reader reads.
+			expect(got.text).toBe(WHOLE);
+			expect(got.title).toBe(WHOLE);
+			expect(await page.locator('[data-clock-note]').ariaSnapshot()).toBe(`- text: ${WHOLE}`);
+			// The bar no taller, the note on the acts' line, clear of them.
+			expect(height(got.bar)).toBeCloseTo(height(without.bar), 0);
+			expect(got.pageScrolls).toBe(false);
+			expect(got.note.left).toBeGreaterThanOrEqual(got.bar.left);
+			for (const act of got.acts) {
+				expect(overlaps(got.note, act)).toBe(false);
+				expect(act.right).toBeLessThanOrEqual(got.bar.right);
+				expect(got.note.top).toBeGreaterThanOrEqual(act.top - 0.5);
+				expect(got.note.bottom).toBeLessThanOrEqual(act.bottom + 0.5);
+			}
+			expect(got.errors).toEqual([]);
+			await done(page, touch);
+		}, 60_000);
+	}
+
+	it('shows one form for each width from 1440 down to 320 and back, settled, with no ResizeObserver loop', async () => {
+		const page = await live(1440, { note: 'bar', acts: 'wide' });
+		// How many times the form changed: once at most for each step.
+		await page.evaluate(() => {
+			const note = document.querySelector('[data-clock-note]')!;
+			const w = window as unknown as { formChanges: number };
+			w.formChanges = 0;
+			new MutationObserver((records) => (w.formChanges += records.length)).observe(note, {
+				attributes: true,
+				attributeFilter: ['data-clock-shown']
+			});
+		});
+		const widths: number[] = [];
+		for (let width = 1440; width >= 320; width -= width > 600 ? 40 : 5) widths.push(width);
+		if (widths.at(-1) !== 320) widths.push(320);
+		const walk = async (order: number[]) => {
+			const forms = new Map<number, string>();
+			for (const width of order) {
+				await page.evaluate(() => ((window as unknown as { formChanges: number }).formChanges = 0));
+				await page.setViewportSize({ width, height: 844 });
+				await settle(page);
+				const first = await seen(page);
+				await settle(page);
+				await settle(page);
+				const later = await seen(page);
+				const changes = await page.evaluate(() => (window as unknown as { formChanges: number }).formChanges);
+				// Settled: no swing between two forms.
+				expect(later.shows, `at ${width}`).toBe(first.shows);
+				expect(changes, `at ${width}`).toBeLessThanOrEqual(1);
+				expect(FORMS, `at ${width}`).toContain(later.shows);
+				// Whole, or its shortest form when even that cannot be whole.
+				if (later.shows !== FORMS.at(-1)) expect(later.cut, `"${later.shows}" at ${width}`).toBe(false);
+				expect(later.pageScrolls, `at ${width}`).toBe(false);
+				forms.set(width, later.shows!);
+			}
+			return forms;
+		};
+		const down = await walk(widths);
+		const up = await walk([...widths].reverse());
+		for (const width of widths) expect(up.get(width), `at ${width}`).toBe(down.get(width));
+		// Whole at a desk, and gives way on a phone.
+		expect(down.get(1440)).toBe(WHOLE);
+		expect(down.get(390)).not.toBe(WHOLE);
+		expect((await seen(page)).errors).toEqual([]);
+		await page.close();
+	}, 180_000);
+
+	const LONG = 'Current departure at the depot';
+	for (const note of ['card', 'table'] as const) {
+		const place = note === 'card' ? "a card's header" : "a register's head";
+		it(`gives way in ${place} beside a long title at 390, the title on one line, the header no taller`, async () => {
+			const props = { note, cardTitle: LONG, tableTitle: LONG };
+			const bare = await live(390, { ...props, note: 'none' });
+			const without = await seen(bare);
+			await bare.close();
+			const page = await live(390, props);
+			const got = await seen(page);
+			const header = note === 'card' ? got.card : got.table;
+			const title = note === 'card' ? got.cardTitle : got.tableTitle;
+			const lines = note === 'card' ? got.cardTitleLines : got.tableTitleLines;
+			expect(lines, 'the title keeps its words on one line').toBe(1);
+			expect(height(header)).toBeCloseTo(height(note === 'card' ? without.card : without.table), 0);
+			expect(got.cut, `"${got.shows}" in ${got.note.right - got.note.left}px`).toBe(false);
+			expect(FORMS).toContain(got.shows);
+			expect(got.shows).not.toBe(WHOLE);
+			expect(got.text).toBe(WHOLE);
+			// On the title's line, after it, at the header's end.
+			expect(got.note.top).toBeLessThan(title.bottom);
+			expect(got.note.bottom).toBeGreaterThan(title.top);
+			expect(got.note.left).toBeGreaterThanOrEqual(title.right);
+			expect(got.note.right).toBeLessThanOrEqual(header.right);
+			expect(got.pageScrolls).toBe(false);
+			expect(got.errors).toEqual([]);
 			await page.close();
 		}, 60_000);
 	}

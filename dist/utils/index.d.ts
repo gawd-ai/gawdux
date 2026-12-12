@@ -24,7 +24,7 @@ export { buildUtcDaySeries, sampleSeriesTicks } from './day-series';
 export type { UtcDaySeriesRow, UtcDaySeriesOptions } from './day-series';
 export { createSavedViewActions } from './saved-view-actions';
 export type { SavedViewActionRecord, SavedViewActionPorts } from './saved-view-actions';
-export { calendarDateOf, formatCalendarDate, isValidTimeZone, todayInZone, formatDate, formatRelativeDate, formatAbsoluteDateTime, formatAuditDateTime, formatAuditDateTimeText, formatInstant, instantOf, sameTimeZone, straddlesOffsetChange, zoneAbbreviation, zoneWords } from './temporal';
+export { calendarDateOf, clockNoteForms, formatCalendarDate, isValidTimeZone, todayInZone, formatDate, formatRelativeDate, formatAbsoluteDateTime, formatAuditDateTime, formatAuditDateTimeText, formatInstant, instantOf, sameTimeZone, straddlesOffsetChange, zoneAbbreviation, zoneWords } from './temporal';
 export type { AuditDateTimeParts, InstantFormatOptions, InstantInput, InstantRange, InstantShape } from './temporal';
 export { createActiveSubitemStylesheet, DEFAULT_PALETTE } from './active-subitem-stylesheet';
 export type { ActiveSubitemPalette, ActiveSubitemStylesheetOptions, ActiveSubitemStylesheetController } from './active-subitem-stylesheet';

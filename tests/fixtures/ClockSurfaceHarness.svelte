@@ -5,7 +5,10 @@
 	zone, the card's header, the register's head, or nowhere. `other` adds a
 	time in its own zone, `barTime` a time in the bar's right zone, `times`
 	and `straddles` go to the scope as a host passes them, `acts={false}`
-	leaves the center empty, and `words` gives the note its own words.
+	leaves the center empty, `acts="wide"` puts two wide acts with their
+	icons there (a host's "Add device" and "Retire vehicle"), `words` gives
+	the note its own words, and `cardTitle` and `tableTitle` the card's and
+	the register's titles.
 -->
 <script lang="ts">
 	import { setContext } from 'svelte';
@@ -33,7 +36,9 @@
 		other = null,
 		barTime = null,
 		acts = true,
-		words = undefined
+		words = undefined,
+		cardTitle = 'Rollouts',
+		tableTitle = 'Departures'
 	}: {
 		zone?: string;
 		note?: 'bar' | 'card' | 'table' | 'none';
@@ -42,8 +47,10 @@
 		at?: string[];
 		other?: { at: string; zone: string } | null;
 		barTime?: string | null;
-		acts?: boolean;
+		acts?: boolean | 'wide';
 		words?: string;
+		cardTitle?: string;
+		tableTitle?: string;
 	} = $props();
 
 	const bar = new PageCommandBarZones();
@@ -59,6 +66,10 @@
 	];
 </script>
 
+{#snippet icon()}
+	<svg class="me-1 h-3 w-3 shrink-0" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="currentColor" /></svg>
+{/snippet}
+
 {#snippet tableNote()}
 	<ClockNote label={words} />
 {/snippet}
@@ -67,7 +78,7 @@
 	<PageFrame {bar} aria-label="Page">
 		<ClockScope {zone} {times} {straddles}>
 			<div style="padding: 8px; display: grid; gap: 8px">
-				<CardContainer title="Rollouts">
+				<CardContainer title={cardTitle}>
 					<svelte:fragment slot="header">
 						{#if note === 'card'}<ClockNote label={words} />{/if}
 					</svelte:fragment>
@@ -81,7 +92,7 @@
 					</ul>
 				</CardContainer>
 				<DataTable
-					title="Departures"
+					title={tableTitle}
 					{columns}
 					{rows}
 					header={note === 'table' ? tableNote : undefined}
@@ -94,7 +105,12 @@
 			{#if note === 'bar'}
 				<PageCommandBar><ClockNote label={words} /></PageCommandBar>
 			{/if}
-			{#if acts}
+			{#if acts === 'wide'}
+				<PageCommandBarCenter>
+					<Button color="alternative" size="sm">{@render icon()}Add device</Button>
+					<Button color="red" outline size="sm">{@render icon()}Retire vehicle</Button>
+				</PageCommandBarCenter>
+			{:else if acts}
 				<PageCommandBarCenter>
 					<Button color="alternative" size="sm">Pause</Button>
 					<Button color="red" outline size="sm">Abort</Button>

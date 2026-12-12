@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   calendarDateOf,
+  clockNoteForms,
   formatCalendarDate,
   formatDate,
   todayInZone,
@@ -97,6 +98,57 @@ describe("a surface's clock", () => {
     expect(zoneWords("Etc/GMT-14")).toBe("UTC+14:00");
     expect(zoneWords("Not/AZone")).toBe("Not/AZone");
     expect(zoneWords("")).toBe("");
+  });
+
+  it("gives a clock note's forms, longest first, never an abbreviation of the moment", () => {
+    // What a note gives way through where its place cannot hold its words.
+    expect(clockNoteForms("America/Montreal")).toEqual([
+      "Times in Eastern Time (Montreal)",
+      "Eastern Time (Montreal)",
+      "Eastern Time",
+      "ET",
+    ]);
+    // Either side of a change it is the same "ET", never EST or EDT.
+    for (const at of ["2026-01-15T12:00:00Z", "2026-07-15T12:00:00Z"])
+      expect(clockNoteForms("America/Montreal", { at }), at).toEqual(
+        clockNoteForms("America/Montreal"),
+      );
+    // UTC has one short name; a zone Intl has no name for, its offset.
+    for (const utc of ["UTC", "Etc/UTC"])
+      expect(clockNoteForms(utc), utc).toEqual(["Times in UTC", "UTC"]);
+    expect(clockNoteForms("Etc/GMT+5")).toEqual([
+      "Times in UTC-05:00",
+      "UTC-05:00",
+    ]);
+    // A name that already says its city has no form without it.
+    expect(clockNoteForms("Europe/Moscow")).toEqual([
+      "Times in Moscow Standard Time",
+      "Moscow Standard Time",
+      "Moscow Time",
+    ]);
+    // A zone that keeps one offset may read as its only abbreviation.
+    expect(clockNoteForms("America/Regina").at(-1)).toBe("CST");
+    // The host's own words come first, then the zone's.
+    expect(
+      clockNoteForms("America/Montreal", {
+        label: "Site time: Eastern Time (Montreal)",
+      }),
+    ).toEqual([
+      "Site time: Eastern Time (Montreal)",
+      "Eastern Time (Montreal)",
+      "Eastern Time",
+      "ET",
+    ]);
+    // A form no shorter than the one before it is left out.
+    expect(clockNoteForms("America/Montreal", { label: "Local" })).toEqual([
+      "Local",
+      "ET",
+    ]);
+    expect(clockNoteForms("Not/AZone")).toEqual([
+      "Times in Not/AZone",
+      "Not/AZone",
+    ]);
+    expect(clockNoteForms("")).toEqual([]);
   });
 
   it("gives a zone's abbreviation at an instant, either side of a change", () => {

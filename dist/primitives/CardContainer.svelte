@@ -30,7 +30,7 @@
 		</h3>
 		<!-- Optional right-aligned header content (metadata, hints) -->
 		{#if link}
-			<div class="flex min-w-0 items-center gap-2">
+			<div class="card-container-header-tools flex min-w-0 items-center gap-2">
 				<slot name="header" />
 				<SectionLink
 					label={link.label}

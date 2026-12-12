@@ -402,10 +402,18 @@
 	/* A surface's clock, named once (ClockNote, "A surface names its clock
 	   once"): "Times in Eastern Time (Montreal)" in a meta line's quiet
 	   type, 11px on a 16px line as the bar's count words stand, so it makes
-	   no bar, card header or table head taller than its title; one line,
-	   cut with an ellipsis where its place cannot hold it, the whole in its
-	   title; its ink --gawdux-clock-note-text. */
+	   no bar, card header or table head taller than its title; one line;
+	   its ink --gawdux-clock-note-text.
+	   Where its place cannot hold its whole words it shows the longest of
+	   its forms that fits whole ("Eastern Time (Montreal)", "Eastern Time",
+	   "ET"), drawn over them (`data-clock-shown`, words no screen reader
+	   reads twice), while the whole words stay its text, its title and what
+	   a screen reader reads; only its shortest form is ever cut with an
+	   ellipsis. The box it is measured in keeps the whole words' width
+	   (`--gawdux-clock-note-full`, fitClockNote), so a shorter form never
+	   narrows its place and brings a longer one back. */
 	.gawdux-clock-note {
+		position: relative;
 		display: inline-block;
 		min-width: 0;
 		max-width: 100%;
@@ -417,6 +425,24 @@
 		line-height: 1rem;
 		font-weight: 400;
 		color: var(--gawdux-clock-note-text);
+	}
+	.gawdux-clock-note[data-clock-shown] {
+		width: var(--gawdux-clock-note-full, auto);
+	}
+	.gawdux-clock-note[data-clock-shown]::before {
+		content: attr(data-clock-shown);
+		content: attr(data-clock-shown) / '';
+	}
+	.gawdux-clock-note[data-clock-shown] > .gawdux-clock-note-words {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+		border: 0;
 	}
 
 	/* A time (Instant) is never broken inside itself ("Long values": a
@@ -1785,6 +1811,38 @@ div.inline-flex.items-center.justify-center.font-medium {
 		justify-content: flex-end;
 		row-gap: 0.5rem;
 	}
+}
+
+/* ---------- A clock note in a card's header ---------- */
+/* In a card's header (CardContainer's, a DataTable's, a host's .card-header)
+   the title keeps its words: the clock note (ClockNote) takes the room the
+   title leaves at the header's end and gives way through its forms ("Times
+   in Eastern Time (Montreal)" down to "ET"), and only once it is down to
+   its shortest (`--gawdux-clock-note-least`, fitClockNote) does the title
+   wrap. Shrinking together, the title broke in two at 390 beside the whole
+   words. A tools box that holds only the note, with the go-to icon or
+   without it, lends the header its place, so the note and the title share
+   one line at every width. Unlayered, above the tools box's own utilities. */
+:is(.card-container-header, .card-header) > .gawdux-clock-note,
+:is(.card-container-header, .card-header)
+	> :is(.card-container-header-tools, .card-header-tools):has(> .gawdux-clock-note):not(
+		:has(> :not(.gawdux-clock-note, [data-section-link]))
+	)
+	> .gawdux-clock-note {
+	flex: 1 1 0%;
+	min-width: var(--gawdux-clock-note-least, 0px);
+	text-align: end;
+}
+:is(.card-container-header, .card-header)
+	> :is(.card-container-header-tools, .card-header-tools):has(> .gawdux-clock-note):not(
+		:has(> :not(.gawdux-clock-note, [data-section-link]))
+	) {
+	display: contents;
+}
+.card-header:has(
+		> .card-header-tools:has(> .gawdux-clock-note):not(:has(> :not(.gawdux-clock-note, [data-section-link])))
+	) {
+	flex-wrap: nowrap;
 }
 
 /* ---------- A register on a phone: its rows are cards ---------- */

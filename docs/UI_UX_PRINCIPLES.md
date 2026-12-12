@@ -911,6 +911,18 @@ with its city (`zoneWords`), one line in a meta line's quiet type. On a
 tabbed page a note in the bar names the tabs whose times it names, as an
 action does.
 
+Where its place cannot hold those words, the note reads whole words, never
+"Times in Eas…": a phone cannot open a tooltip. It shows the longest of its
+forms that fits whole, "Eastern Time (Montreal)", then "Eastern Time", then
+the zone's short generic name, "ET" (`clockNoteForms`), and only its
+shortest form is ever cut with an ellipsis. It never reads as the zone's
+abbreviation of the moment (EST, EDT), which is wrong for half the times on
+a surface that straddles a change. Its whole words stay its title and what
+a screen reader reads. The form follows the room the note has, never the
+words it shows, so one width shows one form. In a card's header the title
+keeps its words: the note gives way through its forms before the title
+wraps.
+
 Three times name their own zone, by its abbreviation, wherever they stand:
 
 - A time in another zone than the surface's clock: a vehicle in Vancouver on
@@ -939,8 +951,8 @@ Bare times that no note names, or that straddle a change, are found by
 the console.
 
 Owner: `ClockScope`, `Instant`, `ClockNote` (`.gawdux-clock-note` in
-`tokens.css`), `clockFaults`, `zoneWords`, `zoneAbbreviation` and
-`straddlesOffsetChange` (`tests/temporal.test.ts`,
+`tokens.css`), `clockFaults`, `zoneWords`, `clockNoteForms`,
+`zoneAbbreviation` and `straddlesOffsetChange` (`tests/temporal.test.ts`,
 `tests/ClockScope.test.ts`, `tests/clock-note.geometry.test.ts`). A page
 that names its clock in words of its own, or formats a time of its own, is
 held by review.

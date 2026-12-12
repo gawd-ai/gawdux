@@ -109,6 +109,29 @@ export declare function zoneWords(timeZone: string, opts?: {
     at?: InstantInput;
 }): string;
 /**
+ * The words a clock note may say, longest first: what the note gives way
+ * through when its place cannot hold its whole words (ClockNote shows the
+ * longest that fits whole, and cuts the last one only when even it does
+ * not fit).
+ * 1. "Times in Eastern Time (Montreal)", or the host's `label`;
+ * 2. the zone in words, "Eastern Time (Montreal)" (zoneWords);
+ * 3. its generic name without its city, "Eastern Time";
+ * 4. its short generic name as Intl gives it, "ET" ("Moscow Time" for
+ *    Moscow, "France Time" for Paris). Where Intl gives none, the offset
+ *    zoneWords falls back to ("UTC-05:00"), only for a zone that keeps one
+ *    offset all year.
+ * Never the zone's abbreviation of the moment (EST, EDT): on a surface
+ * whose times straddle a change it is wrong for half of them, and so is an
+ * offset of a zone that changes it. A form no shorter than the one before
+ * it is left out, so UTC gives "Times in UTC" and "UTC", and a zone Intl
+ * has no name for "Times in UTC-05:00" and "UTC-05:00".
+ */
+export declare function clockNoteForms(timeZone: string, opts?: {
+    label?: string;
+    locale?: string;
+    at?: InstantInput;
+}): string[];
+/**
  * The zone's abbreviation at an instant: "EST" or "EDT" for Montreal either
  * side of a change, "GMT+1" where the runtime has no letters for it. It is
  * the zone the full stamp carries (formatAuditDateTimeText), so a time and
