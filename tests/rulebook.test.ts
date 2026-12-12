@@ -104,11 +104,37 @@ describe('the rulebook', () => {
 			'isRowClickTarget',
 			'formatCalendarDate',
 			'formatAuditDateTimeText',
-			'todayInZone'
+			'todayInZone',
+			'zoneWords',
+			'zoneAbbreviation',
+			'straddlesOffsetChange',
+			'clockFaults'
 		]) {
 			expect(named, name).toContain(name);
 			expect(exports.has(name), name).toBe(true);
 		}
+	});
+
+	it('says a surface names its clock once, and which times name their own zone', () => {
+		const dates = book.slice(book.indexOf('## Dates: a day is not a moment'), book.indexOf('## Text contrast'));
+		// The rule it replaces is gone.
+		expect(dates).not.toContain('never once for a whole surface');
+		const clock = dates.slice(dates.indexOf('### A surface names its clock once'));
+		expect(clock).toContain('names its clock once');
+		expect(clock).toContain('The host picks one place per\nsurface.');
+		// Where the note stands, and what it says.
+		for (const place of ['command bar', "a card's or a\nsection's header", "a table's head"])
+			expect(clock).toContain(place);
+		expect(clock).toContain('"Times in Eastern Time (Montreal)"');
+		// The three exceptions, each by its abbreviation, and the day.
+		expect(clock).toContain('A time in another zone than the surface');
+		expect(clock).toContain('straddle a change of the zone');
+		expect(clock).toContain('`2026-11-01 01:30 EDT` and `01:30 EST`');
+		expect(clock).toContain('A stamp that leaves the page');
+		expect(clock).toContain('A calendar date names no zone');
+		// The mechanism by its names.
+		for (const name of ['`ClockScope`', '`Instant`', '`ClockNote`', '`times`', '`straddles`', '`clockFaults`'])
+			expect(clock).toContain(name);
 	});
 
 	it('says at the end of every section how its rule is held: a guard, an owner or review', () => {

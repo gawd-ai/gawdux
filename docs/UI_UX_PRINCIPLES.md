@@ -877,7 +877,8 @@ says in every zone on earth.
 
 An **instant** is a moment: a row's creation, an audit entry, a signing, a
 chat message. It travels as ISO 8601 and renders in the site's zone with the
-zone named, so every reader sees the same clock.
+zone named, so every reader sees the same clock. Where the zone is named is
+the next section's rule.
 
 - Never render a calendar date through a zone conversion.
   `new Date('2026-09-04')` is midnight UTC, and a reader west of it sees the
@@ -888,14 +889,61 @@ zone named, so every reader sees the same clock.
   not the reader's (`todayInZone`). A page reads the day the layout resolved
   and never computes one of its own.
 - A site zone is an IANA name, never a fixed offset.
-- A time names its zone each time it is shown, never once for a whole
-  surface. A full stamp reads `2026-11-03 17:55:07 EST`
-  (`formatAuditDateTimeText`).
+- A full stamp reads `2026-11-03 17:55:07 EST` (`formatAuditDateTimeText`).
 - A day or a stamp is never broken inside itself.
 
 Owner: `formatCalendarDate`, `todayInZone` and `formatAuditDateTimeText`
 (`tests/temporal.test.ts`). A date a page formats of its own is held by
 review.
+
+### A surface names its clock once
+
+A surface (a page, a tab, a card, a report) names its clock once, where the
+reader meets its times: a clock note in the command bar, in a card's or a
+section's header, or at a table's head. The host picks one place per
+surface. Every time on the surface then reads bare: `17:55`,
+`2026-11-03 17:55`. No column head, card label, phone card or cell repeats
+the zone ("Started, Eastern Time (Montreal)" in every head reads as noise
+and says nothing the note does not).
+
+The note reads "Times in Eastern Time (Montreal)": the zone's generic name
+with its city (`zoneWords`), one line in a meta line's quiet type. On a
+tabbed page a note in the bar names the tabs whose times it names, as an
+action does.
+
+Three times name their own zone, by its abbreviation, wherever they stand:
+
+- A time in another zone than the surface's clock: a vehicle in Vancouver on
+  a Montreal page reads `2026-11-03 14:55 PST`.
+- Every time on a surface whose times straddle a change of the zone's
+  offset (daylight saving). `2026-11-01 01:30 EDT` and `01:30 EST` are an
+  hour apart, and bare they read as one moment, so a report across the
+  change prints each time with its abbreviation.
+- A stamp that leaves the page: an export, a copied value, and the tooltip
+  of every time, which gives its full stamp (`formatAuditDateTimeText`).
+
+A calendar date names no zone, on any surface.
+
+`ClockScope` is the surface's clock: its `zone`, and an inner scope
+overrides the outer one (a card about a site in another zone). An inner
+scope on the outer's clock is named by the outer's note. `Instant` shows a
+time in its shape (`time`, `datetime`, `stamp` or `relative`): bare on the
+surface's clock, with its abbreviation (`zoneAbbreviation`) in another
+zone or while the scope straddles, its full stamp always its title.
+`ClockNote` names the scope's clock wherever it stands; the bar's zones
+carry the page's clock to what they hold. The scope knows its times
+straddle a change when the host gives it the instants or the range it shows
+(`times`, decided by `straddlesOffsetChange`) or tells it (`straddles`).
+Bare times that no note names, or that straddle a change, are found by
+`clockFaults` in a rendered page, and in development the scope says so in
+the console.
+
+Owner: `ClockScope`, `Instant`, `ClockNote` (`.gawdux-clock-note` in
+`tokens.css`), `clockFaults`, `zoneWords`, `zoneAbbreviation` and
+`straddlesOffsetChange` (`tests/temporal.test.ts`,
+`tests/ClockScope.test.ts`, `tests/clock-note.geometry.test.ts`). A page
+that names its clock in words of its own, or formats a time of its own, is
+held by review.
 
 ## Text contrast
 
@@ -985,7 +1033,8 @@ Before shipping a UI change, ask:
   an item's status and count each shown once?
 - At 390px, does every register read as labelled cards, and does every
   sorted register offer "Sort by"?
-- Does every date show a time only if a time was recorded, and is a time of
-  day a `TimeField` and a missing value an `EmptyValue`?
+- Does every date show a time only if a time was recorded, does each
+  surface name its clock once, and is a time of day a `TimeField` and a
+  missing value an `EmptyValue`?
 - Does a long value break only as Long values allows, and does any text
   state the obvious?
