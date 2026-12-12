@@ -45,7 +45,7 @@ Supported package subpaths:
 
 - **components**: `AppSidebar`, `SidebarDropdownGroup`, `SidebarFlyout`: the collapsible app navigation shell; `UserMenu`: the top bar's account menu.
 - **shell** (`gawdux/shell`): the app shell kit, the phone shell with it: `AppShell` (the frame), `ShellHeader` (the header row), `ShellSidebar` and `ShellNavigationDrawer` (the side rail and its drawer), `ShellMainColumn`, `ShellRightColumn`, `ShellBarEnd` (the host's controls at the end of the bar along the bottom), `AccountCard` (the account card, a presentation of `UserMenu` a host opts into), `PlaceDoor`, the rail and trail resolver (`resolveRailPlace`, `createAppTrail`), the page heading (`createAppPageHeading`) and the compact switch (`createCompactViewport`, `createCompactFold`). See "The app shell".
-- **primitives**: list and page building blocks: `Breadcrumbs` (the header's trail on one line, folding its middle into a menu), `ListSurface`, `ListQueryBar`, `ListPaginationNav`, `FilterBar` (a list's toolbar; its `sort` is the house phone sort, which `ListSurface` and `ListPageScaffold` pass on)/`FilterPillRow`, `ListPhoneSort` (the same sort for a register in a card, drawn above its table; `DataTable`'s `sort` draws it), `SavedViewsRail` (drawn only with a saved view to choose or a query to save), `MasterDetailShell` (its rail rows `RailRowButton`: the icon on the title line, the meta line under it at the row's edge), `ListPageScaffold`/`EditablePageScaffold`, `PageCommandBar`, `PageCommandBarZones` (the bar's three zones as state an app shell holds, for `PageFrame`), `PageTabs` (its status after its strip, never over a tab, in a space of its own while the strip scrolls; its open tab kept in view; each tab an icon and its label from `TabTitle`, the icons alone while the labels do not fit the strip's box), `fitLabels` (a row of labelled controls, a tab strip or a strip with its tools, shows its labels while they fit its own box and its icons alone when they do not, a tool then the house icon button and a choice its short value), `scrollEdges` (anything that scrolls sideways fades at the edge where more of it lies, one way: a tab strip, a row of filter pills, a drawing in its box), `FormField`, `ReadonlyField`, `TimeField` (a time of day on the 24-hour clock), `EmptyValue` (the house's one empty value), `CardContainer`, and more.
+- **primitives**: list and page building blocks: `Breadcrumbs` (the header's trail on one line, folding its middle into a menu), `ListSurface`, `ListQueryBar`, `ListPaginationNav`, `FilterBar` (a list's toolbar; its `sort` is the house phone sort, which `ListSurface` and `ListPageScaffold` pass on)/`FilterPillRow`, `ListPhoneSort` (the same sort for a register in a card, drawn above its table; `DataTable`'s `sort` draws it), `SavedViewsRail` (drawn only with a saved view to choose or a query to save), `MasterDetailShell` (its rail rows `RailRowButton`: the icon on the title line, the meta line under it at the row's edge), `ListPageScaffold`/`EditablePageScaffold`, `PageCommandBar`, `PageCommandBarZones` (the bar's three zones as state an app shell holds, for `PageFrame`), `PageTabs` (its status after its strip, never over a tab, in a space of its own while the strip scrolls; its open tab kept in view; each tab an icon and its label from `TabTitle`, the icons alone while the labels do not fit the strip's box), `fitLabels` (a row of labelled controls, a tab strip or a strip with its tools, shows its labels while they fit its own box and its icons alone when they do not, a tool then the house icon button and a choice its short value), `scrollEdges` (anything that scrolls sideways fades at the edge where more of it lies, one way: a tab strip, a row of filter pills, a drawing in its box), `FormField`, `ReadonlyField`, `TimeField` (a time of day on the 24-hour clock), `EmptyValue` (the house's one empty value), `ClockScope`, `Instant` and `ClockNote` (a surface names its clock once, and its times read bare), `CardContainer`, and more.
 - **detail and table primitives**: `StatTile`/`StatTileStrip` (a detail overview's KPI tiles: label, value, meta, icon, a state tone, a go-to icon drill-down; the strip wraps and never clips), `SectionLink` (the go-to-section arrow, no words, at the top right of a card header or tile; `CardContainer` takes it as `link`), `IconButton` (the house's icon action, flat in light and dark, named by its tooltip; `danger` turns red only on hover; `size="md"` in a header, a 44px target on a phone; a glyph as its children), `DataTable` (a `TableContainer` with column definitions, `SortableHeadCell` headers, cells from a snippet, each labelled with its column, and the house empty row; every register's table reads as labelled cards on a phone, tokens.css "A register on a phone"), `IconLabel` (an icon and a word, the shape of a cue), `StatusBadge` (a coloured word, optionally with an icon), `HeaderStatus` (a pane header's state: the status chip, always, and a lock beside it while the viewer cannot edit, the reason in its tooltip), `TableContainer`, `SortableHeadCell`, `HeadCell` (the labelled, non-sortable header of a hand-built table, with an optional column icon), `EmptyStateRow`, `CollectionEmptyState`.
 - **alert-ops**: `AlertOpsConsole`, the Alert Operations surface (alert groups, detail, silences), transport-agnostic. Its tabs carry icons; its denied and unavailable states are the house `CollectionEmptyState` on the page surface, and with `healthBar={false}` the host's bar carries status and Refresh, so the unavailable state offers no Retry of its own.
 - **admin** (`gawdux/admin`): tenant-administration blocks, presentation only (the host loads, authorizes and performs every change): `MemberAccessCard`, `SecurityActivityList`, `AuditHistoryTable`, `RoleMembersCard` (who holds a Role: a quiet trash icon raises the removal for the host to confirm, a picker adds), and the AI + Bots blocks: `AiUsageReport` (totals as tiles, `AiUsageBars` per day, one share-bar card per breakdown; turns and tokens, never money), `BotRail` (bots with avatar, role and one state, for every tab that picks a bot first), `BotIdentityHeader`, `BotConfigView` (a config read, the other half of `BotConfigFields`' edit), `BotContextCard` (the composed block a bot reads, by parts), `BotToolAccess`.
@@ -748,9 +748,10 @@ with a mouse and a 44px target on a touch pointer at or below 1024px
 A count in the bar is `PageCommandBarProgress` in the left zone. At or
 below 1024px, where the bar stacks its zones, a count alone in the left
 zone shares the acts' line, so the bar is no taller with it: the count at
-the start, the acts centred after it, the count's words ending in an
-ellipsis (the whole in its tooltip) before the acts take a line of their
-own.
+the start, whole when the line holds it, the acts centred after it, the
+count's words ending in an ellipsis (the whole in its tooltip) before the
+acts take a line of their own. A clock note (`ClockNote`, below) alone in
+the left zone does the same.
 
 ### One scroller per list
 
@@ -845,6 +846,122 @@ the body's face and a readout's monospace face (where a dash glyph sits
 low and reads as an underscore); the mark stays in the text for a copy and
 a screen reader. `ReadonlyField` draws its missing value this way when its
 `emptyText` is a lone mark (`isEmptyValueMark`).
+
+### A surface names its clock once
+
+A surface (a page, a tab, a card, a report) names its zone once, where the
+reader meets its times, and every time on it reads bare: no column head,
+card label or phone card says "Eastern Time (Montreal)" again (the
+rulebook's "A surface names its clock once"). Wrap the surface in
+`ClockScope`, show each time with `Instant`, and place one `ClockNote`,
+in one of three places.
+
+In the command bar's left zone:
+
+```svelte
+<script lang="ts">
+  import { ClockNote, ClockScope, DataTable, Instant, PageCommandBar } from 'gawdux/primitives';
+  let { data } = $props();
+</script>
+
+<ClockScope zone={data.siteZone}>
+  <DataTable title="Rollouts" {columns} rows={data.rollouts}>
+    {#snippet cell(row, column)}
+      {#if column.key === 'started'}<Instant at={row.startedAt} />{:else}{row[column.key]}{/if}
+    {/snippet}
+  </DataTable>
+  <PageCommandBar><ClockNote /></PageCommandBar>
+</ClockScope>
+```
+
+The page frame draws the bar outside the page; the bar's zones carry the
+page's clock to what they hold, so the note and an `Instant` in the bar read
+it. At or below 1024px the note shares the acts' line, so the bar is no
+taller with it. A note in the bar draws the bar, so a page with no acts
+names its clock in a header instead; on a tabbed page the note names its
+tabs (`tab`), as an act does.
+
+In a card's header, or a section's:
+
+```svelte
+<ClockScope zone={site.zone}>
+  <CardContainer title="Last check-ins">
+    <svelte:fragment slot="header"><ClockNote /></svelte:fragment>
+    <ul slot="content">
+      {#each checkIns as checkIn (checkIn.id)}
+        <li>{checkIn.unit} <Instant at={checkIn.at} shape="time" /></li>
+      {/each}
+    </ul>
+  </CardContainer>
+</ClockScope>
+```
+
+At a table's head (`DataTable`'s `header`, or `ListSurface`'s `header`
+slot):
+
+```svelte
+<ClockScope zone={site.zone}>
+  <DataTable title="Departures" {columns} {rows}>
+    {#snippet header()}<ClockNote />{/snippet}
+    {#snippet cell(row, column)}
+      {#if column.key === 'departed'}<Instant at={row.departedAt} shape="time" />{:else}{row.route}{/if}
+    {/snippet}
+  </DataTable>
+</ClockScope>
+```
+
+`ClockNote` says "Times in Eastern Time (Montreal)" (`zoneWords`) in a
+meta line's quiet type (`.gawdux-clock-note`, its ink
+`--gawdux-clock-note-text`), on one line; `label` gives it the host's own
+words. It draws nothing outside a scope.
+
+`Instant` takes `at` (an ISO string, a Date or epoch milliseconds) and a
+`shape`: `time` ("17:55"), `datetime` ("2026-11-03 17:55", the default),
+`stamp` ("2026-11-03 17:55:07") or `relative` ("3h ago", against `now`).
+On the surface's clock it reads bare. It carries its zone's abbreviation
+(`zoneAbbreviation`) when it is in another zone (`zone`), while the
+surface's times straddle a change of offset, and outside any scope. Its
+title is always its full stamp with its zone ("2026-11-03 17:55:07 EST"),
+so a hover gives the zone of a bare time. A calendar date reads as its day
+and a missing time as `EmptyValue` (`empty` is its mark).
+
+```svelte
+<!-- A vehicle in Vancouver on a Montreal page: "2026-11-03 14:55 PST". -->
+<Instant at={vehicle.lastFixAt} zone={vehicle.zone} />
+```
+
+Times that straddle a change of the zone's offset (daylight saving) each
+carry their abbreviation: "01:30 EDT" and "01:30 EST" are an hour apart.
+The scope decides it from what the host gives it (`straddlesOffsetChange`):
+the instants it shows, the range it shows, or the answer outright.
+
+```svelte
+<ClockScope zone={site.zone} times={rows.map((row) => row.at)}>
+<ClockScope zone={site.zone} times={{ from: report.from, to: report.to }}>
+<ClockScope zone={site.zone} straddles>
+```
+
+Scopes nest. An inner scope with its own `zone` (a card about a site
+elsewhere) is another clock and takes its own note; an inner scope with no
+`zone` keeps the outer clock and its note, and decides its straddle from
+its own `times`.
+
+A stamp that leaves the page (an export, a copy button) is
+`formatAuditDateTimeText(at, { timeZone })`, which carries its zone.
+`getSurfaceClock()` gives a component the surface's clock (`zone`,
+`straddles`) for what it draws itself, a chart's axis. The helpers
+(`zoneWords`, `zoneAbbreviation`, `straddlesOffsetChange`,
+`formatInstant`, `instantOf`, `sameTimeZone`) are in `gawdux/utils`.
+
+A surface whose bare times no note names, or whose bare times straddle a
+change, is caught two ways: in development the scope says so once in the
+console, and `clockFaults` reads a rendered page for a host's DOM test.
+Give it the whole document, since the bar is drawn outside the page:
+
+```ts
+render(DeparturesPage, { props });
+expect(clockFaults()).toEqual([]);
+```
 
 ### A register's phone sort
 

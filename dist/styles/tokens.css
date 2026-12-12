@@ -17,6 +17,7 @@
   --gawdux-text-success: var(--color-green-600);
   --gawdux-text-accent: var(--color-blue-600);
   --gawdux-text-empty: rgb(209 213 219);
+  --gawdux-clock-note-text: rgb(75 85 99);
   --gawdux-border: var(--color-gray-200);
   --gawdux-table-separator: rgb(229 231 235 / 0.68);
   --gawdux-border-input: var(--color-gray-300);
@@ -79,6 +80,7 @@
   --gawdux-text-success: var(--color-green-400);
   --gawdux-text-accent: var(--color-blue-400);
   --gawdux-text-empty: rgb(75 85 99);
+  --gawdux-clock-note-text: rgb(209 213 219);
   --gawdux-border: var(--color-gray-700);
   --gawdux-table-separator: rgb(75 85 99 / 0.34);
   --gawdux-border-input: var(--color-gray-700);
@@ -211,6 +213,23 @@
     .gawdux-empty-value {
       background: none;
     }
+  }
+  .gawdux-clock-note {
+    display: inline-block;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: middle;
+    font-size: 0.6875rem;
+    line-height: 1rem;
+    font-weight: 400;
+    color: var(--gawdux-clock-note-text);
+  }
+  .gawdux-instant {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
   }
   .form-toggle label {
     color: var(--gawdux-text-primary) !important;
@@ -1053,21 +1072,22 @@ div.inline-flex.items-center.justify-center.font-medium {
     text-overflow: clip;
     white-space: normal;
   }
-  .page-command-bar:has(> .cmd-bar-left > [data-bar-progress]:only-child) {
+  .page-command-bar:has(> .cmd-bar-left > :is([data-bar-progress], [data-clock-note]):only-child) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     column-gap: 0.75rem;
   }
-  .page-command-bar:has(> .cmd-bar-left > [data-bar-progress]:only-child) > .cmd-bar-left {
+  .page-command-bar:has(> .cmd-bar-left > :is([data-bar-progress], [data-clock-note]):only-child) > .cmd-bar-left {
     flex: 1 1 5rem;
     min-width: 5rem;
     max-width: max-content;
   }
-  .page-command-bar:has(> .cmd-bar-left > [data-bar-progress]:only-child) > .cmd-bar-center {
-    flex: 1 0 auto;
+  .page-command-bar:has(> .cmd-bar-left > :is([data-bar-progress], [data-clock-note]):only-child) > .cmd-bar-center {
+    flex: 0 0 auto;
+    margin-inline: auto;
   }
-  .page-command-bar:has(> .cmd-bar-left > [data-bar-progress]:only-child) > .cmd-bar-right {
+  .page-command-bar:has(> .cmd-bar-left > :is([data-bar-progress], [data-clock-note]):only-child) > .cmd-bar-right {
     flex-basis: 100%;
   }
 }

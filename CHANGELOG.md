@@ -1,5 +1,90 @@
 # Changelog
 
+## 0.52.0 - a surface names its clock once
+
+### Changed
+
+- The rulebook's dates: a surface names its clock once (a new section, "A
+  surface names its clock once", under "Dates: a day is not a moment").
+  It said a time names its zone each time it is shown, never once for a
+  whole surface, so a register repeated its zone in every column head and
+  every phone card ("Started, Eastern Time (Montreal)"). Now a surface (a
+  page, a tab, a card, a report) names its zone once, where the reader meets
+  its times: a clock note in the command bar, a card's or a section's
+  header, or a table's head, one place per surface, and every time on it
+  reads bare. Three times name their own zone, by its abbreviation: a time
+  in another zone than the surface's clock; every time on a surface whose
+  times straddle a change of the zone's offset (2026-11-01 01:30 EDT and
+  01:30 EST are an hour apart); and a stamp that leaves the page (an
+  export, a copied value, the tooltip of every time). A calendar date names
+  no zone.
+- At or below 1024px a count (`PageCommandBarProgress`) alone in the bar's
+  left zone keeps its words whole when the line holds them: the acts are
+  centred in the room after it, where an equal share of the room cut words
+  that fit. `tests/command-bar-progress.geometry.test.ts`.
+
+### Added
+
+- `ClockScope` (`gawdux/primitives`): a surface's clock. `zone` is its IANA
+  zone; an inner scope overrides the outer one, and an inner scope with no
+  zone keeps the outer's clock and its note. `times` (the instants the
+  surface shows, or the range it shows, `{ from, to }`) tells it whether
+  they straddle a change of offset; `straddles` says so outright and wins.
+  It draws nothing of its own. In development it says once in the console
+  when it draws bare times that no note names or that straddle a change.
+- `Instant` (`gawdux/primitives`): one time, read against the scope. `at`
+  (an ISO string, a Date or epoch milliseconds) in a `shape`: `time`
+  ("17:55"), `datetime` ("2026-11-03 17:55", the default), `stamp`
+  ("2026-11-03 17:55:07") or `relative` ("3h ago", against `now`). Bare on
+  the surface's clock; with its zone's abbreviation in another zone
+  (`zone`), while the scope straddles, and outside any scope. Its title is
+  always its full stamp with its zone, its `datetime` the moment. A
+  calendar date reads as its day, a missing time as `EmptyValue` (`empty`).
+  It is a `<time>` that never breaks (`.gawdux-instant`, tabular figures).
+- `ClockNote` (`gawdux/primitives`): the one place a surface names its
+  clock, "Times in Eastern Time (Montreal)" (`label` for the host's own
+  words), in a meta line's quiet type (`.gawdux-clock-note`, 11px on a 16px
+  line, its ink `--gawdux-clock-note-text`, 4.5:1 or more on the bar and a
+  card's header in light and dark); one line, cut with an ellipsis and
+  whole in its title. It fits the bar's left zone (sharing the acts' line
+  on a phone, so the bar is no taller), a card's header (`CardContainer`'s
+  `header` slot) and a table's head (`DataTable`'s `header`, `ListSurface`'s
+  `header` slot). The bar's zones (`PageCommandBar`,
+  `PageCommandBarCenter`, `PageCommandBarRight`) carry the page's clock to
+  what they hold, which the page frame draws outside the page.
+- `clockFaults` (`gawdux/primitives`): what is wrong with the clocks of a
+  rendered page, for a host's DOM test: bare times that no note names, and
+  bare times that straddle a change of offset. A clean page answers `[]`.
+- `getSurfaceClock` and the type `SurfaceClock` (`gawdux/primitives`): the
+  surface's clock (`zone`, `straddles`) for what a component draws itself.
+- In `gawdux/utils`: `zoneWords` (a zone for a person: "Eastern Time
+  (Montreal)", "UTC", "UTC-05:00" for a zone Intl has no name for),
+  `zoneAbbreviation` (EST or EDT at an instant), `straddlesOffsetChange`
+  (whether instants, or a range, straddle a change of the zone's offset),
+  `formatInstant` (a time in its shape, bare or with its abbreviation),
+  `instantOf`, `sameTimeZone` (America/Montreal and America/Toronto are one
+  clock), and the types `InstantInput`, `InstantRange`, `InstantShape` and
+  `InstantFormatOptions`. `formatRelativeDate` takes an optional
+  `{ timeZone }`, the zone of the day it says past a week.
+- Tests: `tests/temporal.test.ts`, `tests/ClockScope.test.ts`,
+  `tests/clock-note.geometry.test.ts`.
+
+### For a host
+
+- Drop the zone from labels: ", Eastern Time (Montreal)" in a column head,
+  a card label, a phone card's label or a cell goes.
+- Wrap each surface whose times share a clock in `ClockScope` with the
+  site's zone (`zone`), and give it the times it shows (`times`, the
+  instants or the range) wherever they may straddle a change of offset, a
+  report across a daylight-saving change above all.
+- Place one `ClockNote` per surface: in the bar's left zone
+  (`PageCommandBar`, with its `tab` on a tabbed page), a card's or a
+  section's header, or a table's head.
+- Show times with `Instant` in place of a formatted string, and give a time
+  in another zone its `zone`. A stamp that leaves the page (an export, a
+  copy button) stays `formatAuditDateTimeText` with its zone.
+- Add `expect(clockFaults()).toEqual([])` to a surface's DOM test.
+
 ## 0.51.0 - app-wide patterns: one list scroller, the tab strip's fade, native controls, one decision pair, cells that wrap, TimeField, EmptyValue
 
 ### Added

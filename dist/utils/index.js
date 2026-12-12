@@ -12,7 +12,7 @@ export { createRoomYield } from './room-yield.svelte';
 export { activateFocusScope } from './focus-scope';
 export { buildUtcDaySeries, sampleSeriesTicks } from './day-series';
 export { createSavedViewActions } from './saved-view-actions';
-export { calendarDateOf, formatCalendarDate, isValidTimeZone, todayInZone, formatDate, formatRelativeDate, formatAbsoluteDateTime, formatAuditDateTime, formatAuditDateTimeText } from './temporal';
+export { calendarDateOf, formatCalendarDate, isValidTimeZone, todayInZone, formatDate, formatRelativeDate, formatAbsoluteDateTime, formatAuditDateTime, formatAuditDateTimeText, formatInstant, instantOf, sameTimeZone, straddlesOffsetChange, zoneAbbreviation, zoneWords } from './temporal';
 export { createActiveSubitemStylesheet, DEFAULT_PALETTE } from './active-subitem-stylesheet';
 export { resolveActiveItemHref } from './resolve-active-nav';
 export { activateRowLink, rowLinkIntent } from './row-link';

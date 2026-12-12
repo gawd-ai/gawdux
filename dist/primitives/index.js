@@ -6,6 +6,12 @@ export { LEDGER_PART_SEPARATOR, ledgerRowParts, ledgerRowText } from './approval
 export { default as Breadcrumbs } from './Breadcrumbs.svelte';
 export { BREADCRUMB_COMPACT_QUERY, breadcrumbNeed, breadcrumbWords } from './breadcrumb-overflow';
 export { default as CardContainer } from './CardContainer.svelte';
+// A surface names its clock once: its clock, its times, the one note that names it.
+export { default as ClockScope } from './ClockScope.svelte';
+export { default as ClockNote } from './ClockNote.svelte';
+export { default as Instant } from './Instant.svelte';
+export { getSurfaceClock } from './clock-scope.svelte';
+export { clockFaults } from './clock-faults';
 export { default as ClearableInput } from './ClearableInput.svelte';
 export { default as ActiveFilterChip } from './ActiveFilterChip.svelte';
 export { default as CollectionEmptyState } from './CollectionEmptyState.svelte';
