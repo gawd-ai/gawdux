@@ -23,6 +23,15 @@ export interface ListQueryBarProps {
     quickFilters?: Snippet;
     advancedFilters?: Snippet;
     /**
+     * Whether the bar holds a text search (default true). A register with
+     * no text search (a log filtered by person, item and dates) sets it
+     * false: the quick filters start the line, the filter button stays at
+     * its end, `/` focuses nothing, and focus that would return to the
+     * search (Escape closing the panel, a filter removed, the filters
+     * reset) returns to the filter button.
+     */
+    search?: boolean;
+    /**
      * The register's sort. At or below the compact width, where a
      * register's column heads are hidden (its rows read as cards), the
      * bar offers it as the house phone sort, "Sort by" and one choice per

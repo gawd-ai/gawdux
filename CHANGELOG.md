@@ -1,5 +1,82 @@
 # Changelog
 
+## 0.54.0 - registers on a phone: DateField, a tight card title, a query bar without a search
+
+### Added
+
+- `DateField` (`gawdux/primitives`): a date a person types, as the house
+  writes every date, "YYYY-MM-DD". A browser's own date input draws the
+  reader's locale (Chromium shows "mm/dd/yyyy" whatever the page's `lang`),
+  so a page's date fields disagreed with the same page's "2026-12-05". The
+  field is the house's input (`.form-input`) holding text it reads
+  (`parseDate`, `dateInRange`, the `DateValue` type): `value` is
+  "YYYY-MM-DD" or empty and bindable, and follows what is typed
+  ("2026-12-05", "2026-12-5", "2026/12/05", "2026.12.05", "20261205");
+  text that is not a date leaves it empty, as a browser's date input does,
+  and the text takes the value's shape once left or on Enter. It never
+  reads a date written day or month first ("12/05/2026": whether that is
+  the 12th of May or the 5th of December depends on who wrote it), a day
+  the month does not have (2026-02-30), or a year outside 1000 to 9999.
+  - `min` and `max` bound it: a date outside them leaves the value empty
+    and, once left, is invalid ("Enter a date from 2026-12-01 to
+    2026-12-31.", `rangeText`); they bound the picker too.
+  - Text that is not a date, once left, draws the field invalid with
+    "Enter a date as YYYY-MM-DD." under it (`invalidText`); `invalid` is
+    bindable, as TimeField's is.
+  - `onchange` is a native change: called with the date once the field
+    settles on a new one (left, Enter, a day chosen in the picker), or with
+    '' when the text is cleared; never with text that is not a date, and
+    never for a value the page sets.
+  - The calendar button at the field's end ("Choose a date",
+    `pickerLabel`) opens the browser's own picker (`showPicker()` on a
+    hidden `<input type="date">`, out of the tab order and hidden from
+    assistive technology; where the browser has none or refuses it, the
+    hidden input is focused and clicked). The picker opens on the field's
+    date and writes the day chosen back in the house shape, focus returning
+    to the field.
+  - 36px tall with a mouse, as every house input; at or below 1024px the
+    button is a 44px target, and on a touch pointer the field is 44px tall.
+  - Labelled by the page's `<label for={id}>` or by `label`, its shape as
+    its description; `describedBy` and `inputClass` take a `FormField`'s
+    error and invalid class; `name` posts the value; `required`,
+    `disabled`, `placeholder` ("YYYY-MM-DD"), `className`.
+  - Tests: `tests/date-field.test.ts`, `tests/DateField.test.ts`,
+    `tests/date-field.geometry.test.ts` (real Chromium, light and dark).
+- `ListQueryBar` takes `search` (default true). A register with no text
+  search but view pills and filters (a log filtered by person, item and
+  dates) gives `search={false}`: no search box; the quick filters start
+  the line and give way to the filter button, which keeps the line's end as
+  in a searched bar; `/` does nothing (and goes to a searched bar on the
+  page, if there is one); Escape still closes the open panel, and focus
+  that went back to the search (Escape, a filter removed, the filters
+  reset) goes to the filter button. A searched bar is unchanged.
+  `tests/SearchQueryPrimitives.test.ts` (6 new).
+
+### Changed
+
+- A row's name that is a link (`.row-link` in the `data-card="title"` cell)
+  heads its card at its text's height on a phone, in a list's cards and a
+  card's alike. Every link and button in a card was 44px tall, so a 20px
+  name stood 12px of empty space above and below it and the card's next
+  line stood 59px from its top; it now stands 47px. The link keeps a 44px
+  target: a hit area drawn by nothing reaches above and below the name
+  into the card's padding, never past its edge, and is the name's own box
+  once the name wraps past 44px. Its focus ring stays on the name. The
+  row's own control (`data-card="end"`) and the buttons of other cells keep
+  their 44px. `tests/phone-cards.geometry.test.ts` (5 new, real Chromium,
+  each failing on 0.53.0), `tests/register-phone.test.ts`.
+- The rulebook's Forms section: a date a person types is `DateField`.
+
+### For a host
+
+- Use `DateField` in place of `<input type="date">` (`bind:value`, the same
+  "YYYY-MM-DD" value; `name` for a form post; `min` and `max` as before).
+  A handler on the native input's `change` becomes `onchange={(value) => …}`.
+- A register with no text search: drop a search box kept only to hold the
+  bar's layout, and give `ListQueryBar` `search={false}`.
+- A card title link needs nothing: drop any rule of the host's own that
+  cut the title link's height in a card.
+
 ## 0.53.0 - links to a tenant's pages
 
 ### Added

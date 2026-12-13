@@ -85,6 +85,8 @@ export { default as TabFillPanel } from './TabFillPanel.svelte';
 export { default as TabTitle } from './TabTitle.svelte';
 export { default as TimeField } from './TimeField.svelte';
 export { parseTime, stepTime, timeMinutes, timeOfMinutes } from './time-field';
+export { default as DateField } from './DateField.svelte';
+export { dateInRange, parseDate } from './date-field';
 export { TAB_ICONS, VIEWER_TAB_ICONS, extendTabIcons, viewerTab } from './tab-icons';
 export { PAGE_COMMAND_BAR_CONTEXT, EMPTY_PAGE_COMMAND_BAR_SLOTS, PAGE_STATUS_CONTEXT, createPageStatusHost, PAGE_TAB_CONTEXT, createPageTabHost, showsOnTab } from './page-chrome';
 export { createPageCommandBarRegistry } from './page-command-bar-registry';

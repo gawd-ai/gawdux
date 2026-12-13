@@ -166,6 +166,96 @@
       line-height: 2.75rem !important;
     }
   }
+  .gawdux-date-field {
+    display: inline-block;
+    max-width: 100%;
+    vertical-align: top;
+  }
+  .gawdux-date-field-box {
+    position: relative;
+    display: block;
+    max-width: 100%;
+  }
+  input.form-input.gawdux-date-field-input {
+    display: block;
+    width: 9.5rem;
+    max-width: 100%;
+    padding-right: 2.25rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .gawdux-date-field-button {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    display: inline-flex;
+    width: 2.25rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0 0.375rem 0.375rem 0;
+    color: var(--gawdux-text-muted);
+    background: transparent;
+    cursor: pointer;
+  }
+  .gawdux-date-field-button:hover:not(:disabled) {
+    color: var(--gawdux-text-primary);
+  }
+  .gawdux-date-field-button:focus-visible {
+    outline: 2px solid var(--gawdux-focus-ring);
+    outline-offset: -2px;
+  }
+  .gawdux-date-field-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+  .gawdux-date-field-picker {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 1px !important;
+    height: 1px !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    min-block-size: 0 !important;
+    min-inline-size: 0 !important;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .dark .gawdux-date-field-picker {
+    color-scheme: dark;
+  }
+  input.form-input.gawdux-date-field-input[aria-invalid='true'] {
+    border-color: rgb(248 113 113) !important;
+    background-color: rgb(254 242 242) !important;
+  }
+  .dark input.form-input.gawdux-date-field-input[aria-invalid='true'] {
+    border-color: rgb(185 28 28) !important;
+    background-color: color-mix(in srgb, rgb(69 10 10) 30%, var(--gawdux-surface-input)) !important;
+  }
+  @media (max-width: 1024px) {
+    input.form-input.gawdux-date-field-input {
+      width: 10rem;
+      padding-right: 2.75rem;
+    }
+    .gawdux-date-field-button {
+      width: 2.75rem;
+    }
+    .gawdux-date-field-button::after {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      top: min(0px, calc(50% - 22px));
+      bottom: min(0px, calc(50% - 22px));
+    }
+  }
+  @media (pointer: coarse) {
+    input.form-input.gawdux-date-field-input {
+      height: 2.75rem !important;
+      line-height: 2.75rem !important;
+    }
+  }
   .dark input[type='date']::-webkit-calendar-picker-indicator,
 	.dark input[type='datetime-local']::-webkit-calendar-picker-indicator,
 	.dark input[type='time']::-webkit-calendar-picker-indicator {
@@ -682,7 +772,8 @@ input[type='checkbox'].sr-only.peer:not(:checked) ~ span.rounded-full[class*='af
 input[type='checkbox'].sr-only.peer:focus:not(:focus-visible) ~ span.rounded-full[class*='after:absolute'] {
   box-shadow: none;
 }
-.gawdux-time-field-error {
+.gawdux-time-field-error,
+.gawdux-date-field-error {
   display: flex;
   align-items: center;
   gap: 0.375rem;
@@ -692,10 +783,16 @@ input[type='checkbox'].sr-only.peer:focus:not(:focus-visible) ~ span.rounded-ful
   line-height: 1rem;
   color: var(--gawdux-text-error);
 }
-.gawdux-time-field-error-icon {
+.gawdux-time-field-error-icon,
+.gawdux-date-field-error-icon {
   flex: none;
   width: 0.875rem;
   height: 0.875rem;
+}
+.gawdux-date-field-icon {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
 }
 .cell-wrap {
   white-space: normal;
@@ -1475,6 +1572,17 @@ div.inline-flex.items-center.justify-center.font-medium {
     border-radius: 0.25rem;
     outline: 2px solid var(--gawdux-focus-ring);
     outline-offset: 2px;
+  }
+  :is(.responsive-card-table, .list-table-scroll) tbody > tr > td[data-card='title'] .row-link {
+    position: relative;
+    min-height: auto;
+  }
+  :is(.responsive-card-table, .list-table-scroll) tbody > tr > td[data-card='title'] .row-link::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: min(0px, calc(50% - 22px));
+    bottom: min(0px, calc(50% - 22px));
   }
   .checkbox-target {
     display: inline-flex;

@@ -25,6 +25,15 @@
 		quickFilters?: Snippet;
 		advancedFilters?: Snippet;
 		/**
+		 * Whether the bar holds a text search (default true). A register with
+		 * no text search (a log filtered by person, item and dates) sets it
+		 * false: the quick filters start the line, the filter button stays at
+		 * its end, `/` focuses nothing, and focus that would return to the
+		 * search (Escape closing the panel, a filter removed, the filters
+		 * reset) returns to the filter button.
+		 */
+		search?: boolean;
+		/**
 		 * The register's sort. At or below the compact width, where a
 		 * register's column heads are hidden (its rows read as cards), the
 		 * bar offers it as the house phone sort, "Sort by" and one choice per
@@ -36,6 +45,8 @@
 	}
 
 	const QUERY_BAR_SELECTOR = '[data-gawdux-list-query-bar]';
+	/** A bar that holds a text search, the one `/` focuses. */
+	const SEARCH_BAR_SELECTOR = '[data-gawdux-list-query-bar][data-gawdux-list-query-search]';
 
 	function isRendered(element: HTMLElement): boolean {
 		for (let current: HTMLElement | null = element; current; current = current.parentElement) {
@@ -52,14 +63,13 @@
 		return true;
 	}
 
-	function keyboardOwner(target: EventTarget | null): HTMLElement | null {
-		const targetBar =
-			target instanceof Element ? target.closest<HTMLElement>(QUERY_BAR_SELECTOR) : null;
+	function keyboardOwner(
+		target: EventTarget | null,
+		selector: string = QUERY_BAR_SELECTOR
+	): HTMLElement | null {
+		const targetBar = target instanceof Element ? target.closest<HTMLElement>(selector) : null;
 		if (targetBar && isRendered(targetBar)) return targetBar;
-		return (
-			Array.from(document.querySelectorAll<HTMLElement>(QUERY_BAR_SELECTOR)).find(isRendered) ??
-			null
-		);
+		return Array.from(document.querySelectorAll<HTMLElement>(selector)).find(isRendered) ?? null;
 	}
 
 	function isEditableTarget(target: EventTarget | null): boolean {
@@ -98,11 +108,18 @@
 		onResetFilters,
 		quickFilters,
 		advancedFilters,
+		search = true,
 		sort
 	}: ListQueryBarProps = $props();
 
 	const instanceId = $props.id();
 	let rootElement: HTMLElement | null = null;
+	let filterButton: HTMLButtonElement | null = $state(null);
+
+	/** Where focus returns: the search, or the filter button in a bar without one. */
+	function focusHome() {
+		(search ? inputEl : filterButton)?.focus({ preventScroll: true });
+	}
 
 	const panelId = $derived(filterPanelId ?? `${instanceId}-filters`);
 	const filterCount = $derived(Math.max(0, activeFilterCount ?? activeFilters.length));
@@ -138,12 +155,12 @@
 	}
 
 	function handleRemoveFilter(filter: ActiveFilterDescriptor) {
-		inputEl?.focus({ preventScroll: true });
+		focusHome();
 		onRemoveFilter?.(filter);
 	}
 
 	function handleResetFilters() {
-		inputEl?.focus({ preventScroll: true });
+		focusHome();
 		onResetFilters?.();
 	}
 
@@ -152,13 +169,14 @@
 
 		if (
 			event.key === '/' &&
+			search &&
 			!event.defaultPrevented &&
 			!event.repeat &&
 			!event.metaKey &&
 			!event.ctrlKey &&
 			!event.altKey &&
 			!isEditableTarget(event.target) &&
-			keyboardOwner(event.target) === rootElement
+			keyboardOwner(event.target, SEARCH_BAR_SELECTOR) === rootElement
 		) {
 			event.preventDefault();
 			inputEl?.focus({ preventScroll: true });
@@ -171,7 +189,7 @@
 			(document.activeElement instanceof Node && rootElement.contains(document.activeElement));
 		if (!focusInside || keyboardOwner(event.target) !== rootElement) return;
 
-		if (value) {
+		if (search && value) {
 			event.preventDefault();
 			clearQuery();
 			return;
@@ -179,7 +197,7 @@
 		if (filtersOpen) {
 			event.preventDefault();
 			filtersOpen = false;
-			inputEl?.focus({ preventScroll: true });
+			focusHome();
 		}
 	}
 </script>
@@ -190,33 +208,38 @@
 	bind:this={rootElement}
 	class={`list-query-bar col-span-full w-full min-w-0 flex-1 space-y-2 ${className}`}
 	data-gawdux-list-query-bar
+	data-gawdux-list-query-search={search ? '' : undefined}
 	aria-busy={busy}
 >
 	<div class="flex min-w-0 flex-wrap items-center gap-2">
-		<div class="list-query-search min-w-0 flex-1">
-			<SearchInput
-				id={searchId}
-				size="standard"
-				bind:value
-				bind:inputEl
-				{placeholder}
-				{ariaLabel}
-				{busy}
-				{disabled}
-				{oninput}
-				{onclear}
-				{onsubmit}
-			/>
-		</div>
+		{#if search}
+			<div class="list-query-search min-w-0 flex-1">
+				<SearchInput
+					id={searchId}
+					size="standard"
+					bind:value
+					bind:inputEl
+					{placeholder}
+					{ariaLabel}
+					{busy}
+					{disabled}
+					{oninput}
+					{onclear}
+					{onsubmit}
+				/>
+			</div>
+		{/if}
 
 		{#if quickFilters}
-			<div class="list-query-quick-filters min-w-0 shrink-0">{@render quickFilters()}</div>
+			<div class="list-query-quick-filters min-w-0 shrink-0" class:list-query-quick-filters-lead={!search}>{@render quickFilters()}</div>
 		{/if}
 
 		{#if hasFilterPanel}
 			<button
+				bind:this={filterButton}
 				type="button"
 				class:list-query-sort-only={isSortOnlyPanel}
+				class:list-query-filter-end={!search}
 				class="list-query-filter-button inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md border border-gray-200 bg-white px-3 text-xs font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800"
 				aria-label={filterButtonLabel}
 				title={filterButtonLabel}
@@ -326,6 +349,17 @@
 
 	.list-query-mobile-sort {
 		display: none;
+	}
+
+	/* With no search, the quick filters start the line and give way to the
+	   filter button (they scroll inside what it leaves), which keeps the
+	   line's end as it stands in a searched bar: one line at every width. */
+	.list-query-quick-filters-lead {
+		flex: 0 1 auto;
+		min-width: 0;
+	}
+	.list-query-filter-end {
+		margin-left: auto;
 	}
 
 	@media (max-width: 1024px) {
