@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.55.0 - One field per row in phone and tablet cards
 
 ### Changed
 
