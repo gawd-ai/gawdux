@@ -234,6 +234,13 @@
     border-color: rgb(185 28 28) !important;
     background-color: color-mix(in srgb, rgb(69 10 10) 30%, var(--gawdux-surface-input)) !important;
   }
+  .gawdux-date-field.gawdux-date-field-fill {
+    display: block;
+    width: 100%;
+  }
+  .gawdux-date-field-fill input.form-input.gawdux-date-field-input {
+    width: 100%;
+  }
   @media (max-width: 1024px) {
     input.form-input.gawdux-date-field-input {
       width: 10rem;

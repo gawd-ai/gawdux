@@ -15,6 +15,9 @@
  * does nothing while every tab shows. A strip that snaps its tabs
  * (`.gawdux-tab-strip`) is scrolled to one of its rest positions, so the
  * snap that follows a scroll never moves the tab back under a fade.
+ *
+ * The same holds for any strip with one current item: a row of filter
+ * pills keeps its pressed pill in view (`current` and `item` name them).
  */
 /**
  * Where the strip scrolls (its `scrollLeft`) so `tab` stands whole inside
@@ -57,6 +60,7 @@ function lengthPx(value, node, fallback) {
     return n;
 }
 const OPEN_TAB = '[role="tab"].active';
+const TABS = { current: OPEN_TAB, item: '[role="tab"]' };
 /** Scrolls `strip` so `tab` stands whole in it, clear of its fades. */
 function reveal(strip, tab, behavior) {
     const width = strip.clientWidth;
@@ -91,8 +95,11 @@ function reveal(strip, tab, behavior) {
     else
         strip.scrollLeft = left;
 }
-/** Keeps the open tab of `strip` in view as it mounts, changes or takes the focus. */
-export function openTabInView(strip) {
+/**
+ * Keeps the open tab of `strip` in view as it mounts, changes or takes the
+ * focus; with `items`, the strip's current item and its items.
+ */
+export function openTabInView(strip, items = TABS) {
     /** The open tab last brought into view. */
     let shown = null;
     /** False once the reader scrolls the strip by hand, until a tab opens. */
@@ -125,7 +132,7 @@ export function openTabInView(strip) {
             reveal(strip, shown, 'instant');
     }
     const follow = (behavior) => {
-        shown = strip.querySelector(OPEN_TAB);
+        shown = strip.querySelector(items.current);
         following = true;
         watch();
         if (shown)
@@ -134,18 +141,18 @@ export function openTabInView(strip) {
     const changed = typeof MutationObserver === 'undefined'
         ? null
         : new MutationObserver(() => {
-            if (strip.querySelector(OPEN_TAB) !== shown)
+            if (strip.querySelector(items.current) !== shown)
                 follow(motion());
         });
     changed?.observe(strip, {
         subtree: true,
         childList: true,
         attributes: true,
-        attributeFilter: ['class']
+        attributeFilter: ['class', 'aria-pressed', 'aria-selected', 'data-strip-current']
     });
     const focused = (event) => {
         const target = event.target instanceof Element ? event.target : null;
-        const tab = target?.closest('[role="tab"]');
+        const tab = target?.closest(items.item);
         if (tab && strip.contains(tab))
             reveal(strip, tab, motion());
     };

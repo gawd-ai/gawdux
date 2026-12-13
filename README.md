@@ -45,7 +45,7 @@ Supported package subpaths:
 
 - **components**: `AppSidebar`, `SidebarDropdownGroup`, `SidebarFlyout`: the collapsible app navigation shell; `UserMenu`: the top bar's account menu.
 - **shell** (`gawdux/shell`): the app shell kit, the phone shell with it: `AppShell` (the frame), `ShellHeader` (the header row), `ShellSidebar` and `ShellNavigationDrawer` (the side rail and its drawer), `ShellMainColumn`, `ShellRightColumn`, `ShellBarEnd` (the host's controls at the end of the bar along the bottom), `AccountCard` (the account card, a presentation of `UserMenu` a host opts into), `PlaceDoor`, the rail and trail resolver (`resolveRailPlace`, `createAppTrail`), the page heading (`createAppPageHeading`) and the compact switch (`createCompactViewport`, `createCompactFold`). See "The app shell".
-- **primitives**: list and page building blocks: `Breadcrumbs` (the header's trail on one line, folding its middle into a menu), `ListSurface`, `ListQueryBar` (a register's search, quick filters and filter button on one line; `search={false}` for a register with no text search), `ListPaginationNav`, `FilterBar` (a list's toolbar; its `sort` is the house phone sort, which `ListSurface` and `ListPageScaffold` pass on)/`FilterPillRow`, `ListPhoneSort` (the same sort for a register in a card, drawn above its table; `DataTable`'s `sort` draws it), `SavedViewsRail` (drawn only with a saved view to choose or a query to save), `MasterDetailShell` (its rail rows `RailRowButton`: the icon on the title line, the meta line under it at the row's edge), `ListPageScaffold`/`EditablePageScaffold`, `PageCommandBar`, `PageCommandBarZones` (the bar's three zones as state an app shell holds, for `PageFrame`), `PageTabs` (its status after its strip, never over a tab, in a space of its own while the strip scrolls; its open tab kept in view; each tab an icon and its label from `TabTitle`, the icons alone while the labels do not fit the strip's box), `fitLabels` (a row of labelled controls, a tab strip or a strip with its tools, shows its labels while they fit its own box and its icons alone when they do not, a tool then the house icon button and a choice its short value), `scrollEdges` (anything that scrolls sideways fades at the edge where more of it lies, one way: a tab strip, a row of filter pills, a drawing in its box), `FormField`, `ReadonlyField`, `TimeField` (a time of day on the 24-hour clock), `DateField` (a date a person types, "YYYY-MM-DD", the browser's picker behind its calendar button), `EmptyValue` (the house's one empty value), `ClockScope`, `Instant` and `ClockNote` (a surface names its clock once, and its times read bare), `CardContainer`, and more.
+- **primitives**: list and page building blocks: `Breadcrumbs` (the header's trail on one line, folding its middle into a menu), `ListSurface`, `ListQueryBar` (a register's search, quick filters and filter button on one line; `search={false}` for a register with no text search), `ListPaginationNav`, `FilterBar` (a list's toolbar; its `sort` is the house phone sort, which `ListSurface` and `ListPageScaffold` pass on)/`FilterPillRow` (its pressed pill kept in view while the row scrolls), `ListPhoneSort` (the same sort for a register in a card, drawn above its table; `DataTable`'s `sort` draws it), `SavedViewsRail` (drawn only with a saved view to choose or a query to save), `MasterDetailShell` (its rail rows `RailRowButton`: the icon on the title line, the meta line under it at the row's edge), `ListPageScaffold`/`EditablePageScaffold`, `PageCommandBar`, `PageCommandBarZones` (the bar's three zones as state an app shell holds, for `PageFrame`), `PageTabs` (its status after its strip, never over a tab, in a space of its own while the strip scrolls; its open tab kept in view; each tab an icon and its label from `TabTitle`, the icons alone while the labels do not fit the strip's box), `fitLabels` (a row of labelled controls, a tab strip or a strip with its tools, shows its labels while they fit its own box and its icons alone when they do not, a tool then the house icon button and a choice its short value), `scrollEdges` (anything that scrolls sideways fades at the edge where more of it lies, one way: a tab strip, a row of filter pills, a drawing in its box), `FormField`, `ReadonlyField`, `TimeField` (a time of day on the 24-hour clock), `DateField` (a date a person types, "YYYY-MM-DD", the browser's picker behind its calendar button), `EmptyValue` (the house's one empty value), `ClockScope`, `Instant` and `ClockNote` (a surface names its clock once, and its times read bare), `CardContainer`, and more.
 - **detail and table primitives**: `StatTile`/`StatTileStrip` (a detail overview's KPI tiles: label, value, meta, icon, a state tone, a go-to icon drill-down; the strip wraps and never clips), `SectionLink` (the go-to-section arrow, no words, at the top right of a card header or tile; `CardContainer` takes it as `link`), `IconButton` (the house's icon action, flat in light and dark, named by its tooltip; `danger` turns red only on hover; `size="md"` in a header, a 44px target on a phone; a glyph as its children), `DataTable` (a `TableContainer` with column definitions, `SortableHeadCell` headers, cells from a snippet, each labelled with its column, and the house empty row; every register's table reads as labelled cards on a phone, tokens.css "A register on a phone"), `IconLabel` (an icon and a word, the shape of a cue), `StatusBadge` (a coloured word, optionally with an icon), `HeaderStatus` (a pane header's state: the status chip, always, and a lock beside it while the viewer cannot edit, the reason in its tooltip), `TableContainer`, `SortableHeadCell`, `HeadCell` (the labelled, non-sortable header of a hand-built table, with an optional column icon), `EmptyStateRow`, `CollectionEmptyState`.
 - **alert-ops**: `AlertOpsConsole`, the Alert Operations surface (alert groups, detail, silences), transport-agnostic. Its tabs carry icons; its denied and unavailable states are the house `CollectionEmptyState` on the page surface, and with `healthBar={false}` the host's bar carries status and Refresh, so the unavailable state offers no Retry of its own.
 - **admin** (`gawdux/admin`): tenant-administration blocks, presentation only (the host loads, authorizes and performs every change): `MemberAccessCard`, `SecurityActivityList`, `AuditHistoryTable`, `RoleMembersCard` (who holds a Role: a quiet trash icon raises the removal for the host to confirm, a picker adds), and the AI + Bots blocks: `AiUsageReport` (totals as tiles, `AiUsageBars` per day, one share-bar card per breakdown; turns and tokens, never money), `BotRail` (bots with avatar, role and one state, for every tab that picks a bot first), `BotIdentityHeader`, `BotConfigView` (a config read, the other half of `BotConfigFields`' edit), `BotContextCard` (the composed block a bot reads, by parts), `BotToolAccess`.
@@ -864,7 +864,9 @@ and writes the day chosen back. The field is labelled by the page's
 `<label for={id}>` or by `label`, the button is a 44px target at or below
 1024px and the field 44px tall on a touch pointer, and `name` posts the
 value. In a `FormField`, pass its `errorId` as `describedBy` and its
-`invalidClass` as `inputClass`, as for `TimeField`. `parseDate` and
+`invalidClass` as `inputClass`, as for `TimeField`. With `fill` it spans
+its container (a filter panel's or a form grid's cell, beside `w-full`
+controls), its button still at the end. `parseDate` and
 `dateInRange` are its reading, exported.
 
 ### An empty value
@@ -1018,19 +1020,28 @@ view pills (`quickFilters`, a `FilterPillRow`) and the filter button at the
 line's end. The fields (`advancedFilters`) open from the button, under the
 line, and the filters in force read as chips under it with Reset filters.
 On a phone the search takes a line of its own and the pills scroll inside
-what the button leaves. A register with no text search (a log filtered by
+what the button leaves; the pressed pill stays whole and clear of the fades
+as the row mounts and when another is pressed (at once for a reader who
+prefers reduced motion), and only the row scrolls, never the page. A register with no text search (a log filtered by
 person, item and dates) gives the bar `search={false}`: no search box, the
 pills start the line and the button keeps its end, at every width; `/`
 focuses nothing, and focus that would go back to the search (Escape closing
 the panel, a filter removed, the filters reset) goes to the filter button.
-A date among the fields is a `DateField`.
+A date among the fields is a `DateField` with `fill`, as wide as the
+`w-full` controls beside it.
+
+A standing notice over the register (a word on what a column counts) stays
+in the list's one feedback strip, under the bar and above the rows; the
+house has no second place for it after the list. On a phone, give
+`ListSurface` (or `ListPageScaffold`) `noticeCompact`: the notice reads in
+a meta line's type in a tighter band, so it pushes the rows down less.
 
 ```svelte
 <ListQueryBar search={false} {activeFilters} {onRemoveFilter} {onResetFilters}>
   {#snippet quickFilters()}<FilterPillRow {pills} {selected} {onSelect} />{/snippet}
   {#snippet advancedFilters()}
-    <div><label for="from" class="form-label">From</label><DateField id="from" bind:value={from} /></div>
-    <div><label for="to" class="form-label">To</label><DateField id="to" bind:value={to} min={from} /></div>
+    <div><label for="from" class="form-label">From</label><DateField id="from" bind:value={from} fill /></div>
+    <div><label for="to" class="form-label">To</label><DateField id="to" bind:value={to} min={from} fill /></div>
   {/snippet}
 </ListQueryBar>
 ```

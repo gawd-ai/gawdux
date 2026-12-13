@@ -7,6 +7,9 @@ type $$ComponentProps = {
     dismissable?: boolean;
     notice?: string | null;
     noticeTone?: 'warning' | 'info' | 'success';
+    /** Draws the standing notice as a compact band (PageFeedback `compact`):
+        a meta line's type, so a phone register's rows stay up. */
+    noticeCompact?: boolean;
     ondismiss?: () => void;
 };
 declare const SurfaceFeedback: import("svelte").Component<$$ComponentProps, {}, "">;

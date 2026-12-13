@@ -33,6 +33,7 @@ declare const ListPageScaffold: $$__sveltets_2_IsomorphicComponent<$$__sveltets_
     dismissableFeedback?: boolean;
     notice?: string | null | undefined;
     noticeTone?: SurfaceNoticeTone;
+    /** The notice drawn compact; see ListSurface. */ noticeCompact?: boolean;
     /** The register's sort, which its column heads set above the compact
             width: the list's toolbar draws it as the house phone sort at or
             below it, "Sort by" under the filters (FilterBar's `sort`). */ sort?: ListSort | undefined;

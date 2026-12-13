@@ -26,6 +26,8 @@
 	- It is labelled by the page's `<label for={id}>` (or `label`), with the
 	  date's shape as its description.
 	- `name` posts the value ("YYYY-MM-DD", or empty) with a form.
+	- `fill` spans the container's width, as the `w-full` controls beside it
+	  in a filter panel or a form grid do, the button still at its end.
 -->
 <script lang="ts">
 	import { CalendarMonthOutline, ExclamationCircleOutline } from 'flowbite-svelte-icons';
@@ -48,6 +50,7 @@
 		describedBy = undefined,
 		className = '',
 		inputClass = '',
+		fill = false,
 		onchange = undefined
 	}: {
 		/** "YYYY-MM-DD", or empty. */
@@ -79,6 +82,8 @@
 		className?: string;
 		/** Classes on the input. */
 		inputClass?: string;
+		/** Span the container's width (a filter panel, a form grid), the button at its end. */
+		fill?: boolean;
 		/** A value the field settled on (left, Enter, chosen in the picker, or cleared). */
 		onchange?: (value: string) => void;
 	} = $props();
@@ -197,7 +202,7 @@
 	);
 </script>
 
-<div class="gawdux-date-field {className}" data-date-field>
+<div class="gawdux-date-field {className}" class:gawdux-date-field-fill={fill} data-date-field>
 	<div class="gawdux-date-field-box">
 		<input
 			bind:this={inputEl}

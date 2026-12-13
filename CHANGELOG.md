@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.54.0 - registers on a phone: DateField, a tight card title, a query bar without a search
+## 0.54.0 - registers on a phone: DateField, a tight card title, a query bar without a search, pills in view, a compact notice
 
 ### Added
 
@@ -40,8 +40,13 @@
     its description; `describedBy` and `inputClass` take a `FormField`'s
     error and invalid class; `name` posts the value; `required`,
     `disabled`, `placeholder` ("YYYY-MM-DD"), `className`.
+  - `fill` spans the container's width (a filter panel's or a form grid's
+    cell, beside `w-full` controls), the button still at the end and a 44px
+    target at or below 1024px. A 9.5rem field left a ragged edge beside
+    them.
   - Tests: `tests/date-field.test.ts`, `tests/DateField.test.ts`,
-    `tests/date-field.geometry.test.ts` (real Chromium, light and dark).
+    `tests/date-field.geometry.test.ts` (real Chromium, light and dark;
+    `fill` at 1440 and at 390 with a mouse and a touch pointer).
 - `ListQueryBar` takes `search` (default true). A register with no text
   search but view pills and filters (a log filtered by person, item and
   dates) gives `search={false}`: no search box; the quick filters start
@@ -51,6 +56,17 @@
   that went back to the search (Escape, a filter removed, the filters
   reset) goes to the filter button. A searched bar is unchanged.
   `tests/SearchQueryPrimitives.test.ts` (6 new).
+- `ListSurface` and `ListPageScaffold` take `noticeCompact` (default
+  false), and `SurfaceFeedback` passes it to its notice: the standing notice
+  is drawn as a compact band (`PageFeedback`'s `compact` with
+  `layout="band"`, which now has a form of its own: a meta line's type,
+  12px on a 16px line, the house's 16px icon, 6px above and below), in the
+  same strip under the toolbar and above the rows, its tint and whole words
+  kept. A two-line notice over a register at 390 took 55px; compact, 45px
+  (at 1440, 45px and 33px). The rulebook keeps one place for a notice, the
+  strip, so a notice that explains a column is not moved after the list.
+  `tests/list-notice.geometry.test.ts` (4, real Chromium, light and dark),
+  `tests/SurfaceFeedback.test.ts` (3 new).
 
 ### Changed
 
@@ -65,7 +81,20 @@
   row's own control (`data-card="end"`) and the buttons of other cells keep
   their 44px. `tests/phone-cards.geometry.test.ts` (5 new, real Chromium,
   each failing on 0.53.0), `tests/register-phone.test.ts`.
-- The rulebook's Forms section: a date a person types is `DateField`.
+- A row of quick filters (`FilterPillRow`) that scrolls keeps its pressed
+  pill in view: whole and clear of its fades as it mounts (at once, so the
+  first paint shows it), when the pressed pill changes (smoothly, at once
+  for a reader who prefers reduced motion) and when a pill takes the focus,
+  and while the row's width settles until the reader scrolls it by hand.
+  A pressed pill with its remove control is kept whole with it. It sets the
+  row's own scroll, as a tab strip keeps its open tab (`openTabInView`,
+  which now takes the strip's current item and items), never
+  `scrollIntoView`, which could scroll the page. At 390 the row kept its
+  scroll at 0 and the fourth or fifth of five pills stood behind the fade.
+  `tests/pills-in-view.geometry.test.ts` (6, real Chromium, alone and in a
+  query bar; three fail on the old row).
+- The rulebook's Forms section: a date a person types is `DateField`. Its
+  messages section: a notice over a register on a phone may be compact.
 
 ### For a host
 
@@ -74,6 +103,10 @@
   A handler on the native input's `change` becomes `onchange={(value) => …}`.
 - A register with no text search: drop a search box kept only to hold the
   bar's layout, and give `ListQueryBar` `search={false}`.
+- A DateField among `w-full` controls takes `fill`.
+- A notice over a register that crowds its rows on a phone: give
+  `ListSurface` or `ListPageScaffold` `noticeCompact`.
+- Drop a host's own code that scrolled a pressed pill into view.
 - A card title link needs nothing: drop any rule of the host's own that
   cut the title link's height in a card.
 

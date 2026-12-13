@@ -15,6 +15,9 @@
  * does nothing while every tab shows. A strip that snaps its tabs
  * (`.gawdux-tab-strip`) is scrolled to one of its rest positions, so the
  * snap that follows a scroll never moves the tab back under a fade.
+ *
+ * The same holds for any strip with one current item: a row of filter
+ * pills keeps its pressed pill in view (`current` and `item` name them).
  */
 /** A box along the strip's inline axis, in CSS px. */
 export type InlineBox = {
@@ -41,7 +44,15 @@ export declare function revealLeft({ tab, scrollLeft, width, min, max, margin, s
     margin: number;
     snaps?: readonly number[];
 }): number;
-/** Keeps the open tab of `strip` in view as it mounts, changes or takes the focus. */
-export declare function openTabInView(strip: HTMLElement): {
+/** What a strip holds: its current item, and the items that take the focus. */
+export type StripItems = {
+    current: string;
+    item: string;
+};
+/**
+ * Keeps the open tab of `strip` in view as it mounts, changes or takes the
+ * focus; with `items`, the strip's current item and its items.
+ */
+export declare function openTabInView(strip: HTMLElement, items?: StripItems): {
     destroy(): void;
 };

@@ -10,6 +10,7 @@
 		dismissable = true,
 		notice = null,
 		noticeTone = 'warning',
+		noticeCompact = false,
 		ondismiss
 	}: {
 		actionError?: string | null;
@@ -19,6 +20,9 @@
 		dismissable?: boolean;
 		notice?: string | null;
 		noticeTone?: 'warning' | 'info' | 'success';
+		/** Draws the standing notice as a compact band (PageFeedback `compact`):
+		    a meta line's type, so a phone register's rows stay up. */
+		noticeCompact?: boolean;
 		ondismiss?: () => void;
 	} = $props();
 
@@ -56,7 +60,14 @@
 			/>
 		{/if}
 		{#if hasNotice}
-			<PageFeedback layout="band" message={notice} title={null} tone={noticeTone} dismissable={false} />
+			<PageFeedback
+				layout="band"
+				message={notice}
+				title={null}
+				tone={noticeTone}
+				compact={noticeCompact}
+				dismissable={false}
+			/>
 		{/if}
 	</div>
 {/if}

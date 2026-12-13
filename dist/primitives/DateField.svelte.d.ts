@@ -28,6 +28,8 @@ type $$ComponentProps = {
     className?: string;
     /** Classes on the input. */
     inputClass?: string;
+    /** Span the container's width (a filter panel, a form grid), the button at its end. */
+    fill?: boolean;
     /** A value the field settled on (left, Enter, chosen in the picker, or cleared). */
     onchange?: (value: string) => void;
 };
