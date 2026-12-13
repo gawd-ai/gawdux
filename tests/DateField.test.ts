@@ -171,12 +171,14 @@ describe('DateField', () => {
 		expect(document.activeElement).toBe(field());
 	});
 
-	it('focuses and clicks the hidden picker where the browser has no showPicker', async () => {
+	it('keeps the focus in the field where the browser has no showPicker, never on the hidden picker', async () => {
 		render(Harness, { props: { initial: '' } });
 		const click = vi.spyOn(picker(), 'click');
-		await fireEvent.click(screen.getByRole('button', { name: 'Choose a date' }));
-		expect(click).toHaveBeenCalledOnce();
-		expect(document.activeElement).toBe(picker());
+		const button = screen.getByRole('button', { name: 'Choose a date' });
+		button.focus();
+		await fireEvent.click(button);
+		expect(document.activeElement).toBe(field());
+		expect(click).not.toHaveBeenCalled();
 	});
 
 	it('falls back the same way where showPicker is refused', async () => {
@@ -184,9 +186,8 @@ describe('DateField', () => {
 			throw new DOMException('cross-origin', 'SecurityError');
 		};
 		render(Harness, { props: { initial: '' } });
-		const click = vi.spyOn(picker(), 'click');
 		await fireEvent.click(screen.getByRole('button', { name: 'Choose a date' }));
-		expect(click).toHaveBeenCalledOnce();
+		expect(document.activeElement).toBe(field());
 	});
 
 	it('shows a value the page sets', async () => {
@@ -224,5 +225,141 @@ describe('DateField', () => {
 		const [from, to] = [...document.querySelectorAll('[data-date-field]')];
 		expect(from!.classList.contains('gawdux-date-field-fill')).toBe(true);
 		expect(to!.classList.contains('gawdux-date-field-fill')).toBe(false);
+	});
+
+	it('keeps the hidden picker out of the form: not posted, not checked', async () => {
+		render(Harness, { props: { initial: '2026-12-31' } });
+		const form = document.querySelector<HTMLFormElement>('[data-form]')!;
+		expect(picker().form).toBeNull();
+		expect([...form.elements]).not.toContain(picker());
+		// A stale value under a later bound, left from an earlier pick.
+		picker().min = '2026-12-20';
+		picker().value = '2026-12-10';
+		expect(form.checkValidity()).toBe(true);
+	});
+
+	it('clears text that is not a date, or not in range, when the page resets it', async () => {
+		const { component } = render(Harness, { props: { initial: '', min: '2026-12-01', max: '2026-12-31' } });
+		const page = component as unknown as { resetDate: (next?: string) => void; setDate: (next: string) => void };
+		for (const text of ['2026-13-01', '2027-01-04']) {
+			await type(field(), text);
+			await leave(field());
+			expect(out('invalid'), text).toBe('true');
+			expect(out('value'), text).toBe('');
+			page.resetDate();
+			await tick();
+			expect(field().value, text).toBe('');
+			expect(out('invalid'), text).toBe('false');
+			expect(field().getAttribute('aria-invalid')).toBeNull();
+			expect(screen.queryByRole('alert')).toBeNull();
+			expect(field().validity.valid).toBe(true);
+		}
+		// A value the page sets after text that is not a date takes its place, the message gone.
+		await type(field(), 'soon');
+		await leave(field());
+		page.setDate('2026-12-24');
+		await tick();
+		expect(field().value).toBe('2026-12-24');
+		expect(out('invalid')).toBe('false');
+		expect(screen.queryByRole('alert')).toBeNull();
+	});
+
+	it("brings back the opening value on the form's reset", async () => {
+		render(Harness, { props: { initial: '2026-12-05' } });
+		await type(field(), 'not a date');
+		await leave(field());
+		expect(out('invalid')).toBe('true');
+		document.querySelector<HTMLFormElement>('[data-form]')!.reset();
+		await new Promise((resolve) => setTimeout(resolve, 0));
+		await tick();
+		expect(field().value).toBe('2026-12-05');
+		expect(out('value')).toBe('2026-12-05');
+		expect(out('invalid')).toBe('false');
+	});
+
+	it('changes nothing when the field is left without being typed in', async () => {
+		// A stored date outside a later bound, a date in another shape, a stamp.
+		for (const [initial, kept, min] of [
+			['2025-11-30', '2025-11-30', '2026-01-01'],
+			['2026-12-5', '2026-12-05', undefined],
+			['2026-12-05T00:00:00Z', '2026-12-05T00:00:00Z', undefined]
+		] as const) {
+			render(Harness, { props: { initial, min } });
+			await tick();
+			expect(out('value'), initial).toBe(kept);
+			field().focus();
+			await leave(field());
+			await fireEvent.keyDown(field(), { key: 'Enter' });
+			await tick();
+			expect(out('value'), `${initial}, left`).toBe(kept);
+			expect(out('changes'), `${initial}: nothing reported`).toBe('');
+			cleanup();
+		}
+	});
+
+	it('fails the form for text that is not a date in range, required or not, in its own words', async () => {
+		render(Harness, { props: { initial: '', required: true, min: '2026-01-01' } });
+		const form = document.querySelector<HTMLFormElement>('[data-form]')!;
+		const input = field();
+		// Required and empty: the browser's own check.
+		expect(input.validity.valueMissing).toBe(true);
+		expect(form.checkValidity()).toBe(false);
+		await type(input, 'next friday');
+		expect(input.validity.customError).toBe(true);
+		expect(input.validationMessage).toBe('Enter a date as YYYY-MM-DD.');
+		expect(form.checkValidity()).toBe(false);
+		await type(input, '2025-06-01');
+		expect(input.validationMessage).toBe('Enter a date on or after 2026-01-01.');
+		expect(form.checkValidity()).toBe(false);
+		await type(input, '2026-06-01');
+		expect(input.validity.valid).toBe(true);
+		expect(form.checkValidity()).toBe(true);
+		expect(new FormData(form).get('due')).toBe('2026-06-01');
+	});
+
+	it('posts nothing while disabled', () => {
+		render(Harness, { props: { initial: '2026-12-05', disabled: true } });
+		const form = document.querySelector<HTMLFormElement>('[data-form]')!;
+		expect(new FormData(form).has('due')).toBe(false);
+	});
+
+	it('says a date is wrong only once the field settles, not while it is typed', async () => {
+		render(Harness, { props: { initial: '' } });
+		const input = field();
+		await type(input, '2026-13');
+		await leave(input);
+		expect(screen.getByRole('alert')).toBeTruthy();
+		// Typed again: no message and no red edge while the person types.
+		for (const text of ['2', '20', '2027-01-', '2027-0']) {
+			await type(input, text);
+			expect(screen.queryByRole('alert'), text).toBeNull();
+			expect(input.getAttribute('aria-invalid'), text).toBeNull();
+		}
+		await fireEvent.keyDown(input, { key: 'Enter' });
+		await tick();
+		expect(screen.getByRole('alert')).toBeTruthy();
+	});
+
+	it("clears the value when the picker's Clear is chosen", async () => {
+		(HTMLInputElement.prototype as { showPicker?: () => void }).showPicker = vi.fn();
+		render(Harness, { props: { initial: '2026-12-05' } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Choose a date' }));
+		await fireEvent.change(picker(), { target: { value: '' } });
+		await tick();
+		expect(field().value).toBe('');
+		expect(out('value')).toBe('');
+		// One change, reported as the empty value.
+		expect(out('change-count')).toBe('1');
+		expect(out('changes')).toBe('');
+	});
+
+	it('posts only a date, and shows a starting value that is not one invalid at once', () => {
+		render(Harness, { props: { initial: '05/12/2026' } });
+		const form = document.querySelector<HTMLFormElement>('[data-form]')!;
+		expect(field().value).toBe('05/12/2026');
+		expect(new FormData(form).get('due')).toBe('');
+		expect(field().getAttribute('aria-invalid')).toBe('true');
+		expect(screen.getByRole('alert').textContent?.trim()).toBe('Enter a date as YYYY-MM-DD.');
+		expect(out('invalid')).toBe('true');
 	});
 });

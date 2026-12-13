@@ -192,6 +192,42 @@ describe.skipIf(GEOMETRY_SKIP !== null)('DateField', () => {
 	}, 60_000);
 });
 
+describe.skipIf(GEOMETRY_SKIP !== null)('DateField in a form, in Chromium', () => {
+	it("is checked by the form on its text, never on the hidden picker's stale value", async () => {
+		const page = await livePage(browser, Harness, FIXTURE, 1440, { initial: '', required: true });
+		const check = () =>
+			page.evaluate(() => {
+				const form = document.querySelector<HTMLFormElement>('[data-form]')!;
+				const input = document.querySelector<HTMLInputElement>('#due')!;
+				return { valid: form.checkValidity(), message: input.validationMessage, posted: new FormData(form).get('due') };
+			});
+		// A stale day under a later bound, left in the picker by an earlier pick.
+		await page.$eval('input[type="date"]', (picker) => {
+			(picker as HTMLInputElement).min = '2026-12-20';
+			(picker as HTMLInputElement).value = '2026-12-10';
+		});
+		await page.fill('#due', '2026-12-31');
+		expect(await check()).toEqual({ valid: true, message: '', posted: '2026-12-31' });
+		// Text that is not a date fails the form in the field's own words.
+		await page.fill('#due', 'next friday');
+		expect(await check()).toEqual({ valid: false, message: 'Enter a date as YYYY-MM-DD.', posted: '' });
+		await page.close();
+	}, 60_000);
+
+	it('keeps the focus in the field where the browser cannot open its picker', async () => {
+		const page = await livePage(browser, Harness, FIXTURE, 1440, { initial: '' });
+		await page.$eval('input[type="date"]', (picker) => {
+			(picker as HTMLInputElement).showPicker = () => {
+				throw new DOMException('cross-origin', 'SecurityError');
+			};
+		});
+		await page.focus('button[aria-label="Choose a date"]');
+		await page.keyboard.press('Enter');
+		expect(await page.evaluate(() => document.activeElement?.id)).toBe('due');
+		await page.close();
+	}, 60_000);
+});
+
 describe.skipIf(GEOMETRY_SKIP !== null)('DateField filling its container', () => {
 	const FILL = 'tests/fixtures/DateFieldFillHarness.svelte';
 
