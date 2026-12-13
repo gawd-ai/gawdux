@@ -14,6 +14,12 @@
  *   runs on around it, no gap between them, its bottom corners the card's.
  *   It was drawn as a band of its own between two cards. At 1440 it stays
  *   a table row spanning the columns.
+ * - A row's name that is a link (`.row-link` in `data-card="title"`) is
+ *   drawn at its text's height and keeps a 44px target reaching into the
+ *   card's padding, never past its edge. Drawn 44px tall, it stood 12px of
+ *   empty space above and below a 20px name, and the card's next line stood
+ *   59px from its top. The row's own control and a button in another cell
+ *   keep their 44px.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Browser, Page } from 'playwright-core';
@@ -143,6 +149,98 @@ describe.skipIf(GEOMETRY_SKIP !== null)('a register in a card, read as cards', (
 		const { detail } = await read(page);
 		expect(detail.display).toBe('table-row');
 		expect(near(detail.box.top, detail.row.bottom)).toBe(true);
+		await page.close();
+	}, 60_000);
+
+	/** The documents register: each card's title link, its target, its next line, its controls. */
+	async function titles(page: Page) {
+		return page.evaluate(() => {
+			return [...document.querySelectorAll<HTMLAnchorElement>('a[data-doc]')].map((link) => {
+				const card = link.closest('tr')!;
+				// A point is hit only in view.
+				card.scrollIntoView({ block: 'center' });
+				const c = card.getBoundingClientRect();
+				const l = link.getBoundingClientRect();
+				const x = l.left + Math.min(l.width / 2, 8);
+				const hits = (y: number) => {
+					const hit = document.elementFromPoint(x, y);
+					return hit === link || link.contains(hit);
+				};
+				let top = l.top + l.height / 2;
+				while (hits(top - 1)) top -= 1;
+				let bottom = l.top + l.height / 2;
+				while (hits(bottom + 1)) bottom += 1;
+				const lineHeight = parseFloat(getComputedStyle(link).lineHeight);
+				const end = card.querySelector('[data-end]')!.getBoundingClientRect();
+				const act = card.querySelector('[data-act]')!.getBoundingClientRect();
+				return {
+					cardTop: c.top + card.clientTop,
+					cardBottom: c.bottom,
+					height: l.height,
+					lineHeight,
+					targetTop: top,
+					targetBottom: bottom + 1,
+					next: card.querySelector('[data-kind]')!.getBoundingClientRect().top - c.top,
+					end: end.height,
+					act: act.height
+				};
+			});
+		});
+	}
+
+	for (const width of [390, 360]) {
+		for (const touch of [false, true]) {
+			const pointer = touch ? 'touch' : 'mouse';
+			it(`draws a card's title link at its text's height with a 44px target at ${width}, ${pointer}`, async () => {
+				const host = touch
+					? ({
+							newPage: async (options: object) =>
+								(await browser.newContext({ ...options, hasTouch: true, isMobile: true })).newPage()
+						} as unknown as Browser)
+					: browser;
+				const page = await livePage(host, Harness, FIXTURE, width);
+				const [short, long] = await titles(page);
+				for (const card of [short!, long!]) {
+					// The name is its lines, no empty space around it.
+					expect(Math.round(card.height / card.lineHeight) * card.lineHeight).toBeCloseTo(card.height, 0);
+					// Its target is 44px tall at least, and stays inside the card.
+					expect(card.targetBottom - card.targetTop).toBeGreaterThanOrEqual(44 - 1);
+					expect(card.targetTop).toBeGreaterThanOrEqual(card.cardTop);
+					// The row's own control and another cell's button keep their 44px.
+					expect(card.end).toBeGreaterThanOrEqual(44 - 0.5);
+					expect(card.act).toBeGreaterThanOrEqual(44 - 0.5);
+				}
+				// A one-line name: 20px, the card's next line its edge, padding, name and gap
+				// (1 + 14 + 20 + 12 = 47px) from its top. It stood 59px.
+				expect(short!.height).toBeCloseTo(20, 0);
+				expect(short!.next).toBeCloseTo(47, 0);
+				// A name taller than 44px is its own target, reaching no further.
+				expect(long!.height).toBeGreaterThan(44);
+				expect(long!.targetBottom - long!.targetTop).toBeCloseTo(long!.height, 0);
+				await (touch ? page.context().close() : page.close());
+			}, 60_000);
+		}
+	}
+
+	it("keeps a card's title link focus ring on the name", async () => {
+		const page = await livePage(browser, Harness, FIXTURE, 390);
+		await page.keyboard.press('Tab');
+		const focused = await page.evaluate(() => {
+			const link = document.querySelector<HTMLAnchorElement>('a[data-doc="d1"]')!;
+			link.focus();
+			const style = getComputedStyle(link);
+			return {
+				visible: link.matches(':focus-visible'),
+				outline: style.outlineStyle,
+				height: link.getBoundingClientRect().height,
+				after: getComputedStyle(link, '::after').backgroundColor
+			};
+		});
+		expect(focused.visible).toBe(true);
+		expect(focused.outline).toBe('solid');
+		expect(focused.height).toBeCloseTo(20, 0);
+		// The hit area draws nothing.
+		expect(focused.after).toBe('rgba(0, 0, 0, 0)');
 		await page.close();
 	}, 60_000);
 });

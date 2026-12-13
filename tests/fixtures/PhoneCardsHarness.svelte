@@ -7,7 +7,10 @@
 	- a DataTable whose second row is opened: a chevron at the card's end
 	  (`data-card="end"`) and, in a row of its own after it, its detail (a
 	  cell spanning the columns, `data-card="detail"`), tinted and ruled as a
-	  host draws one.
+	  host draws one;
+	- a register whose rows are named by a link (`.row-link` in the
+	  `data-card="title"` cell), each with a chevron at the card's end and
+	  a button in its last cell.
 -->
 <script lang="ts">
 	import { TableBodyCell } from 'flowbite-svelte';
@@ -38,6 +41,18 @@
 		{ key: 'open', label: '' },
 		{ key: 'name', label: 'Device' },
 		{ key: 'ring', label: 'Ring' }
+	];
+
+	type Doc = { id: string; name: string; kind: string };
+	const DOCS: Doc[] = [
+		{ id: 'd1', name: 'Lease', kind: 'Contract' },
+		{ id: 'd2', name: 'Inspection report for the north depot, second floor, with the electrical survey, the roof survey and the fire safety findings of the spring visit', kind: 'Report' }
+	];
+	const DOC_COLUMNS: DataTableColumn[] = [
+		{ key: 'open', label: '' },
+		{ key: 'name', label: 'Document' },
+		{ key: 'kind', label: 'Kind' },
+		{ key: 'act', label: '' }
 	];
 </script>
 
@@ -74,6 +89,18 @@ swap ok
 health ok</pre>
 				</TableBodyCell>
 			{/if}
+		{/snippet}
+	</DataTable>
+	<DataTable title="Documents" columns={DOC_COLUMNS} rows={DOCS} rowKey={(doc) => doc.id} className="responsive-card-table">
+		{#snippet row(doc)}
+			<TableBodyCell data-card="end" class="w-8">
+				<button type="button" data-end aria-label={`Show ${doc.name}`}>›</button>
+			</TableBodyCell>
+			<TableBodyCell data-card="title" data-label="Document">
+				<a class="row-link" href={`#${doc.id}`} data-doc={doc.id}>{doc.name}</a>
+			</TableBodyCell>
+			<TableBodyCell data-label="Kind" data-kind>{doc.kind}</TableBodyCell>
+			<TableBodyCell><button type="button" data-act>Download</button></TableBodyCell>
 		{/snippet}
 	</DataTable>
 </div>

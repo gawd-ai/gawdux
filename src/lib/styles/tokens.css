@@ -2253,6 +2253,26 @@ div.inline-flex.items-center.justify-center.font-medium {
 		outline-offset: 2px;
 	}
 
+	/* The row's name heading its card is drawn at its text's height, and
+	   its target stays 44px tall: a hit area drawn by nothing reaches above
+	   and below the name (into the card's padding, never past its edge),
+	   and is the name's own box once the name wraps past 44px. Drawn 44px
+	   tall, the link stood 12px of empty space above and below a 20px name,
+	   and every card read loose. Its focus ring stays on the name. A row's
+	   own control (`data-card="end"`) and the buttons of other cells keep
+	   their 44px. */
+	:is(.responsive-card-table, .list-table-scroll) tbody > tr > td[data-card='title'] .row-link {
+		position: relative;
+		min-height: auto;
+	}
+	:is(.responsive-card-table, .list-table-scroll) tbody > tr > td[data-card='title'] .row-link::after {
+		content: '';
+		position: absolute;
+		inset-inline: 0;
+		top: min(0px, calc(50% - 22px));
+		bottom: min(0px, calc(50% - 22px));
+	}
+
 	.checkbox-target {
 		display: inline-flex;
 		width: 44px;
