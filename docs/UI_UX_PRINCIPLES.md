@@ -991,12 +991,18 @@ extend the token: one place, with a known reach.
   keyboard only.
 - A time of day is `TimeField`, on the 24-hour clock. A browser's time input
   draws the reader's locale ("06:00 AM") whatever the page's language.
+- A date a person types is `DateField`, "YYYY-MM-DD" as the house writes
+  every date, with a calendar button that opens the browser's picker. A
+  browser's date input draws the reader's locale ("mm/dd/yyyy") whatever
+  the page's language.
 
 Owner: `.form-input`, the native controls and flowbite's Toggle in
-`tokens.css`, and `TimeField` (`tests/native-controls.geometry.test.ts`,
-`tests/toggle.geometry.test.ts`, `tests/TimeField.test.ts`,
-`tests/time-field.geometry.test.ts`). No reader looks for the plugin in a
-host's stylesheet or for a browser's time input: that is held by review.
+`tokens.css`, `TimeField` and `DateField`
+(`tests/native-controls.geometry.test.ts`, `tests/toggle.geometry.test.ts`,
+`tests/TimeField.test.ts`, `tests/time-field.geometry.test.ts`,
+`tests/DateField.test.ts`, `tests/date-field.geometry.test.ts`). No reader
+looks for the plugin in a host's stylesheet or for a browser's time or date
+input: that is held by review.
 
 ## Checking in a browser
 
@@ -1046,7 +1052,7 @@ Before shipping a UI change, ask:
 - At 390px, does every register read as labelled cards, and does every
   sorted register offer "Sort by"?
 - Does every date show a time only if a time was recorded, does each
-  surface name its clock once, and is a time of day a `TimeField` and a
-  missing value an `EmptyValue`?
+  surface name its clock once, is a time of day a `TimeField`, a typed date
+  a `DateField`, and a missing value an `EmptyValue`?
 - Does a long value break only as Long values allows, and does any text
   state the obvious?

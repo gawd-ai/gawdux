@@ -133,6 +133,9 @@ export { default as TabTitle } from './TabTitle.svelte';
 export { default as TimeField } from './TimeField.svelte';
 export { parseTime, stepTime, timeMinutes, timeOfMinutes } from './time-field';
 export type { TimeValue } from './time-field';
+export { default as DateField } from './DateField.svelte';
+export { dateInRange, parseDate } from './date-field';
+export type { DateValue } from './date-field';
 export { TAB_ICONS, VIEWER_TAB_ICONS, extendTabIcons, viewerTab } from './tab-icons';
 export type { TabIconExtension, TabIconTable, TabMeaning, ViewerIconTab } from './tab-icons';
 
