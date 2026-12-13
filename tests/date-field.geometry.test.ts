@@ -7,12 +7,14 @@
  * touch pointer; the calendar button inside the field's end, a 44px target
  * at or below the compact width; the browser's own date input behind it
  * drawn as nothing. Typed dates read as the house writes them (never a
- * locale's "mm/dd/yyyy").
+ * locale's "mm/dd/yyyy"). With `fill` it spans its container as the
+ * `w-full` controls of a filter panel's grid do, its button at the end.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Browser, Page } from 'playwright-core';
 import { GEOMETRY_SKIP, geometry, livePage } from './support/geometry';
 import Harness from './fixtures/DateFieldHarness.svelte';
+import FillHarness from './fixtures/DateFieldFillHarness.svelte';
 
 const FIXTURE = 'tests/fixtures/DateFieldHarness.svelte';
 
@@ -188,4 +190,66 @@ describe.skipIf(GEOMETRY_SKIP !== null)('DateField', () => {
 		expect(await page.evaluate(() => document.activeElement?.id)).toBe('due');
 		await page.close();
 	}, 60_000);
+});
+
+describe.skipIf(GEOMETRY_SKIP !== null)('DateField filling its container', () => {
+	const FILL = 'tests/fixtures/DateFieldFillHarness.svelte';
+
+	async function cells(page: Page) {
+		return page.evaluate(() =>
+			[...document.querySelectorAll<HTMLElement>('[data-cell]')].map((cell) => {
+				const c = cell.getBoundingClientRect();
+				const control = cell.querySelector<HTMLElement>('select, input.form-input')!.getBoundingClientRect();
+				const button = cell.querySelector<HTMLElement>('button[aria-label="Choose a date"]');
+				const b = button?.getBoundingClientRect();
+				const middle = b ? b.left + b.width / 2 : 0;
+				const hits = (y: number) => {
+					const hit = document.elementFromPoint(middle, y);
+					return !!button && (hit === button || button.contains(hit));
+				};
+				let top = b ? b.top + b.height / 2 : 0;
+				while (b && hits(top - 1)) top -= 1;
+				let bottom = b ? b.top + b.height / 2 : 0;
+				while (b && hits(bottom + 1)) bottom += 1;
+				return {
+					cell: [c.left, c.right],
+					control: { left: control.left, right: control.right, height: control.height },
+					button: b ? { right: b.right, width: b.width, target: bottom - top + 1 } : null
+				};
+			})
+		);
+	}
+
+	for (const [width, touch] of [
+		[1440, false],
+		[390, false],
+		[390, true]
+	] as const) {
+		it(`spans its cell as the select beside it does, its button at the end, at ${width}${touch ? ', touch' : ''}`, async () => {
+			const host = touch
+				? ({
+						newPage: async (options: object) =>
+							(await browser.newContext({ ...options, hasTouch: true, isMobile: true })).newPage()
+					} as unknown as Browser)
+				: browser;
+			const page = await livePage(host, FillHarness, FILL, width, {});
+			const [select, from, to, due] = await cells(page);
+			for (const field of [from!, to!]) {
+				// The cell's width, as the select's.
+				expect(field.control.left).toBeCloseTo(field.cell[0]!, 0);
+				expect(field.control.right).toBeCloseTo(field.cell[1]!, 0);
+				expect(field.control.right - field.control.left).toBeCloseTo(select!.control.right - select!.control.left, 0);
+				expect(field.control.height).toBeCloseTo(select!.control.height, 0);
+				// The button at its end, a 44px target at or below 1024px.
+				expect(field.button!.right).toBeCloseTo(field.control.right, 0);
+				if (width <= 1024) {
+					expect(field.button!.width).toBeGreaterThanOrEqual(44 - 0.5);
+					expect(field.button!.target).toBeGreaterThanOrEqual(44 - 1);
+				}
+			}
+			// Without `fill`, its own width.
+			expect(due!.control.right - due!.control.left).toBeLessThan(due!.cell[1]! - due!.cell[0]! - 1);
+			await (touch ? page.context().close() : page.close());
+		}, 60_000);
+	}
 });

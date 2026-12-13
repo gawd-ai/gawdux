@@ -217,4 +217,12 @@ describe('DateField', () => {
 		render(DateField, { props: { label: 'Issued', disabled: true } });
 		expect((screen.getByRole('button', { name: 'Choose a date' }) as HTMLButtonElement).disabled).toBe(true);
 	});
+
+	it('spans its container with `fill`, and keeps its own width without', () => {
+		render(DateField, { props: { label: 'From', fill: true } });
+		render(DateField, { props: { label: 'To' } });
+		const [from, to] = [...document.querySelectorAll('[data-date-field]')];
+		expect(from!.classList.contains('gawdux-date-field-fill')).toBe(true);
+		expect(to!.classList.contains('gawdux-date-field-fill')).toBe(false);
+	});
 });
