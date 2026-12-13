@@ -15,6 +15,9 @@
  * does nothing while every tab shows. A strip that snaps its tabs
  * (`.gawdux-tab-strip`) is scrolled to one of its rest positions, so the
  * snap that follows a scroll never moves the tab back under a fade.
+ *
+ * The same holds for any strip with one current item: a row of filter
+ * pills keeps its pressed pill in view (`current` and `item` name them).
  */
 
 /** A box along the strip's inline axis, in CSS px. */
@@ -78,6 +81,11 @@ function lengthPx(value: string, node: HTMLElement, fallback: number): number {
 
 const OPEN_TAB = '[role="tab"].active';
 
+/** What a strip holds: its current item, and the items that take the focus. */
+export type StripItems = { current: string; item: string };
+
+const TABS: StripItems = { current: OPEN_TAB, item: '[role="tab"]' };
+
 /** Scrolls `strip` so `tab` stands whole in it, clear of its fades. */
 function reveal(strip: HTMLElement, tab: HTMLElement, behavior: ScrollBehavior) {
 	const width = strip.clientWidth;
@@ -113,8 +121,11 @@ function reveal(strip: HTMLElement, tab: HTMLElement, behavior: ScrollBehavior) 
 	else strip.scrollLeft = left;
 }
 
-/** Keeps the open tab of `strip` in view as it mounts, changes or takes the focus. */
-export function openTabInView(strip: HTMLElement): { destroy(): void } {
+/**
+ * Keeps the open tab of `strip` in view as it mounts, changes or takes the
+ * focus; with `items`, the strip's current item and its items.
+ */
+export function openTabInView(strip: HTMLElement, items: StripItems = TABS): { destroy(): void } {
 	/** The open tab last brought into view. */
 	let shown: HTMLElement | null = null;
 	/** False once the reader scrolls the strip by hand, until a tab opens. */
@@ -147,7 +158,7 @@ export function openTabInView(strip: HTMLElement): { destroy(): void } {
 	}
 
 	const follow = (behavior: ScrollBehavior) => {
-		shown = strip.querySelector<HTMLElement>(OPEN_TAB);
+		shown = strip.querySelector<HTMLElement>(items.current);
 		following = true;
 		watch();
 		if (shown) reveal(strip, shown, behavior);
@@ -157,18 +168,18 @@ export function openTabInView(strip: HTMLElement): { destroy(): void } {
 		typeof MutationObserver === 'undefined'
 			? null
 			: new MutationObserver(() => {
-					if (strip.querySelector<HTMLElement>(OPEN_TAB) !== shown) follow(motion());
+					if (strip.querySelector<HTMLElement>(items.current) !== shown) follow(motion());
 				});
 	changed?.observe(strip, {
 		subtree: true,
 		childList: true,
 		attributes: true,
-		attributeFilter: ['class']
+		attributeFilter: ['class', 'aria-pressed', 'aria-selected', 'data-strip-current']
 	});
 
 	const focused = (event: FocusEvent) => {
 		const target = event.target instanceof Element ? event.target : null;
-		const tab = target?.closest<HTMLElement>('[role="tab"]');
+		const tab = target?.closest<HTMLElement>(items.item);
 		if (tab && strip.contains(tab)) reveal(strip, tab, motion());
 	};
 	const byHand = () => {

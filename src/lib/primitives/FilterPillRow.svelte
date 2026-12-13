@@ -4,7 +4,12 @@
      pill can carry a remove control, and the track accepts trailing content
      (SavedViewsRail puts its inline save control there). The track is a fill
      with no edge of its own: the pressed pill's edge is the one line drawn,
-     so a selected pill inside the track never reads as a double line. -->
+     so a selected pill inside the track never reads as a double line. A row
+     that scrolls keeps its pressed pill whole and clear of its fades
+     (openTabInView, as a tab strip keeps its open tab): at once as it
+     mounts, and when the pressed pill changes or a pill takes the focus,
+     smoothly unless the reader prefers reduced motion. It scrolls the row
+     alone, never the page around it. -->
 <script module lang="ts">
 	export interface FilterPill {
 		id: string;
@@ -26,6 +31,7 @@
 	import type { Snippet } from 'svelte';
 	import { CloseOutline } from 'flowbite-svelte-icons';
 	import { scrollEdges } from './scroll-edges';
+	import { openTabInView } from './open-tab-in-view';
 
 	let {
 		pills,
@@ -65,33 +71,38 @@
 		wrap?: boolean;
 	} = $props();
 
-	let trackEl: HTMLDivElement | null = null;
+	/** The pressed pill, with its remove control when it has one. */
+	const PILLS = { current: '[data-strip-current]', item: '.filter-pill' };
 
-	/** The fade where more pills lie, on a row that scrolls; a wrapped one has none. */
+	/**
+	 * On a row that scrolls: the fade where more pills lie, and the pressed
+	 * pill kept in view (a view applied from the address, a deep link, a
+	 * pill past the ones that fit). A wrapped row scrolls nowhere and has
+	 * neither.
+	 */
 	function edges(node: HTMLElement, wrapped: boolean) {
-		let current = wrapped ? null : scrollEdges(node);
+		const scrolling = () => {
+			const fade = scrollEdges(node);
+			const inView = openTabInView(node, PILLS);
+			return {
+				destroy() {
+					inView.destroy();
+					fade.destroy();
+				}
+			};
+		};
+		let current = wrapped ? null : scrolling();
 		return {
 			update(next: boolean) {
 				if (next === !current) return;
 				current?.destroy();
-				current = next ? null : scrollEdges(node);
+				current = next ? null : scrolling();
 			},
 			destroy() {
 				current?.destroy();
 			}
 		};
 	}
-
-	// Keep the pressed pill in view when the selection changes under a
-	// scrolled rail (a view applied from the URL, a deep link).
-	$effect(() => {
-		const id = selected;
-		if (id === null || !trackEl) return;
-		const pressed = trackEl.querySelector<HTMLElement>('[aria-pressed="true"]');
-		if (pressed && typeof pressed.scrollIntoView === 'function') {
-			pressed.scrollIntoView({ inline: 'nearest', block: 'nearest' });
-		}
-	});
 </script>
 
 <div class={`filter-pill-shell relative min-w-0 ${className}`}>
@@ -102,7 +113,6 @@
 		aria-label={ariaLabel}
 	>
 		<div
-			bind:this={trackEl}
 			class={`filter-pill-track items-stretch gap-px rounded-md bg-gray-100 p-px dark:bg-gray-900 ${
 				wrap ? 'flex w-full flex-wrap' : 'inline-flex w-max min-w-max flex-nowrap'
 			}`}
@@ -110,7 +120,7 @@
 			{#each pills as pill (pill.id)}
 				{@const active = selected === pill.id}
 				{#if active && onRemove}
-					<span class="group inline-flex shrink-0 items-stretch">
+					<span class="group inline-flex shrink-0 items-stretch" data-strip-current>
 						<button
 							type="button"
 							class={`${filterPillClass(true)} rounded-r-none`}
@@ -135,6 +145,7 @@
 						type="button"
 						class={filterPillClass(active)}
 						aria-pressed={active}
+						data-strip-current={active ? '' : undefined}
 						{disabled}
 						onclick={() => onSelect(pill.id)}
 					>
