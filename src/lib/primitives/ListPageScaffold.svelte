@@ -19,6 +19,8 @@
 	export let dismissableFeedback = true;
 	export let notice: string | null | undefined = null;
 	export let noticeTone: SurfaceNoticeTone = 'warning';
+	/** The notice drawn compact; see ListSurface. */
+	export let noticeCompact = false;
 	/** The register's sort, which its column heads set above the compact
 	    width: the list's toolbar draws it as the house phone sort at or
 	    below it, "Sort by" under the filters (FilterBar's `sort`). */
@@ -37,6 +39,7 @@
 	{dismissableFeedback}
 	{notice}
 	{noticeTone}
+	{noticeCompact}
 	{sort}
 	on:dismiss
 	hasActions={!!$$slots.actions}

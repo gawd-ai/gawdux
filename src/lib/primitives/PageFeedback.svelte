@@ -323,6 +323,26 @@
 		overflow-wrap: anywhere;
 	}
 
+	/* A compact band: a standing notice over a register that must not push
+	   its rows down on a phone. A meta line's type (12px on a 16px line)
+	   and the house icon (16px), 6px above and below it; the tint, the
+	   strip's rule and the message's whole words stay. */
+	.page-feedback-card.band.compact {
+		min-height: 2rem;
+		gap: 0.5rem;
+		padding: 0.375rem 0.75rem;
+	}
+
+	.page-feedback-card.band.compact .page-feedback-icon :global(svg) {
+		width: 1rem;
+		height: 1rem;
+	}
+
+	.page-feedback-card.band.compact .page-feedback-message {
+		font-size: 0.75rem;
+		line-height: 1rem;
+	}
+
 	.page-feedback-action,
 	.page-feedback-dismiss {
 		display: inline-flex;

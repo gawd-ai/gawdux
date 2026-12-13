@@ -725,6 +725,8 @@ an error.
 - A failed load goes to `loadError`, not dismissable.
 - A standing condition of the record (archived, read-only) goes to `notice`
   with a tone. Same strip, not dismissable.
+  Over a register on a phone it may be drawn compact (`noticeCompact`), in
+  the same strip.
 - Field validation stays under its input.
 
 Copy rules: no HTTP codes, no exception text, no route or table names, no

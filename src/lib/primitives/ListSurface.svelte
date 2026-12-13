@@ -43,6 +43,10 @@
 	    not dismissable. */
 	export let notice: string | null | undefined = null;
 	export let noticeTone: SurfaceNoticeTone = 'warning';
+	/** Draws the notice compact (a meta line's type in a tighter band), so a
+	    notice over a register on a phone pushes its rows down less. It stays
+	    in the one strip under the toolbar. */
+	export let noticeCompact = false;
 	/** The register's sort, for its toolbar (FilterBar) to draw as the house
 	    phone sort at or below the compact width, where the register's heads
 	    are hidden. A list with no filters and no rail draws its toolbar only
@@ -148,6 +152,7 @@
 			dismissable={dismissableFeedback}
 			{notice}
 			{noticeTone}
+			{noticeCompact}
 			ondismiss={() => dispatch('dismiss')}
 		/>
 		<!-- The list's one scroller: a table wider than it scrolls sideways
