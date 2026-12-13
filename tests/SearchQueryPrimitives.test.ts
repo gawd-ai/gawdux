@@ -354,7 +354,7 @@ describe('ListQueryBar without a search', () => {
 			return found;
 		};
 		expect(top('.list-query-filter-end')).toEqual({ 'margin-left': 'auto' });
-		expect(top('.list-query-quick-filters-lead')).toEqual({ flex: '0 1 auto', 'min-width': '0' });
+		expect(top('.list-query-quick-filters-lead')).toEqual({ flex: '1 1 0%', 'min-width': '0' });
 	});
 
 	it('keeps a searched bar as it was', () => {
@@ -406,5 +406,52 @@ describe('ListQueryBar without a search', () => {
 		expect(focusWhenRemoved).toBe(button);
 		await fireEvent.click(screen.getByRole('button', { name: 'Reset filters' }));
 		expect(focusWhenReset).toBe(button);
+	});
+
+	it('with no filter button, returns focus to the pressed pill when a filter goes', async () => {
+		let focusWhenRemoved: Element | null = null;
+		let focusWhenReset: Element | null = null;
+		render(ListQueryBar, {
+			props: {
+				search: false,
+				quickFilters: createRawSnippet(() => ({
+					render: () =>
+						'<div><button type="button" aria-pressed="false">All</button><button type="button" aria-pressed="true">Mine</button></div>'
+				})),
+				activeFilters: [{ id: 'person', label: 'Person', value: 'A. Reader' }],
+				onRemoveFilter: () => (focusWhenRemoved = document.activeElement),
+				onResetFilters: () => (focusWhenReset = document.activeElement)
+			}
+		});
+		expect(screen.queryByRole('button', { name: /Filters/ })).toBeNull();
+		const pressed = screen.getByRole('button', { name: 'Mine' });
+		await fireEvent.click(screen.getByRole('button', { name: 'Remove Person: A. Reader filter' }));
+		expect(focusWhenRemoved).toBe(pressed);
+		await fireEvent.click(screen.getByRole('button', { name: 'Reset filters' }));
+		expect(focusWhenReset).toBe(pressed);
+	});
+
+	it('with no filter button and no pills, returns focus to the bar itself', async () => {
+		let focusWhenRemoved: Element | null = null;
+		const view = render(ListQueryBar, {
+			props: {
+				search: false,
+				activeFilters: [{ id: 'person', label: 'Person', value: 'A. Reader' }],
+				onRemoveFilter: () => (focusWhenRemoved = document.activeElement)
+			}
+		});
+		const bar = view.container.querySelector<HTMLElement>('[data-gawdux-list-query-bar]')!;
+		await fireEvent.click(screen.getByRole('button', { name: 'Remove Person: A. Reader filter' }));
+		expect(focusWhenRemoved).toBe(bar);
+		// Focusable by the code alone, never a stop in the tab order.
+		expect(bar.getAttribute('tabindex')).toBe('-1');
+	});
+
+	it('leaves a bar with a search or a filter button out of the focus order as it was', () => {
+		const view = render(ListQueryBar, { props: { search: false, advancedFilters } });
+		expect(view.container.querySelector('[data-gawdux-list-query-bar]')!.hasAttribute('tabindex')).toBe(false);
+		cleanup();
+		const searched = render(ListQueryBar, { props: {} });
+		expect(searched.container.querySelector('[data-gawdux-list-query-bar]')!.hasAttribute('tabindex')).toBe(false);
 	});
 });

@@ -9,6 +9,10 @@
  * - When the pressed pill changes, the row scrolls to it: at once when the
  *   reader prefers reduced motion.
  * - Only the row scrolls, never the page around it.
+ * - In a query bar without a search, ten pills and the filter button stay
+ *   on one line at 700 and 900, the pills scrolling in what the button
+ *   leaves. From their own width the pills took the line and sent the
+ *   button to a second.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Browser, Page } from 'playwright-core';
@@ -119,4 +123,28 @@ describe.skipIf(GEOMETRY_SKIP !== null)('a row of quick filters keeps its presse
 		}
 		await page.close();
 	}, 60_000);
+
+	for (const width of [700, 900, 1440]) {
+		it(`keeps ten pills and the filter button on one line in a bar without a search at ${width}`, async () => {
+			const page = await livePage(browser, Harness, FIXTURE, width, { initial: 'a', many: true });
+			const line = await page.evaluate(() => {
+				const bar = document.querySelector<HTMLElement>('[data-bar] .list-query-bar')!;
+				const pills = bar.querySelector<HTMLElement>('.list-query-quick-filters')!.getBoundingClientRect();
+				const button = bar.querySelector<HTMLElement>('.list-query-filter-button')!.getBoundingClientRect();
+				const row = bar.querySelector<HTMLElement>('.filter-pill-viewport')!;
+				return {
+					barRight: bar.getBoundingClientRect().right,
+					pills: { top: pills.top, bottom: pills.bottom, right: pills.right },
+					button: { top: button.top, bottom: button.bottom, left: button.left, right: button.right },
+					scrolls: row.scrollWidth > row.clientWidth + 1
+				};
+			});
+			// One line: the button beside the pills, not under them.
+			expect(line.button.top).toBeLessThan(line.pills.bottom);
+			expect(line.button.left).toBeGreaterThanOrEqual(line.pills.right - 0.5);
+			expect(line.button.right).toBeCloseTo(line.barRight, 0);
+			expect(line.scrolls, 'ten pills scroll in what the button leaves').toBe(true);
+			await page.close();
+		}, 60_000);
+	}
 });

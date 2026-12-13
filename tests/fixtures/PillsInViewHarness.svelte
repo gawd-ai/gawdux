@@ -2,21 +2,30 @@
 	Two rows of quick filters too wide for a phone, as a host writes them:
 	one alone, one in a query bar beside its filter button (a register with
 	no text search). Both open on a pill past the ones that fit (`initial`);
-	the buttons under them press another pill as an address would.
+	the buttons under them press another pill as an address would. `many`
+	doubles the pills to ten.
 -->
 <script lang="ts">
 	import FilterPillRow from '../../src/lib/primitives/FilterPillRow.svelte';
 	import ListQueryBar from '../../src/lib/primitives/ListQueryBar.svelte';
 
-	let { initial = 'e', removable = false }: { initial?: string; removable?: boolean } = $props();
+	let {
+		initial = 'e',
+		removable = false,
+		many = false
+	}: { initial?: string; removable?: boolean; many?: boolean } = $props();
 
-	const pills = [
+	const few = [
 		{ id: 'a', label: 'All activity', count: 120 },
 		{ id: 'b', label: 'Created this week', count: 40 },
 		{ id: 'c', label: 'Changed by others', count: 52 },
 		{ id: 'd', label: 'Shared with a reviewer', count: 9 },
 		{ id: 'e', label: 'Removed this month', count: 3 }
 	];
+	// Ten pills: a row wider than a tablet's line or a narrow desk's pane.
+	const pills = $derived(
+		many ? [...few, ...few.map((pill) => ({ ...pill, id: `${pill.id}2`, label: `${pill.label}, archived` }))] : few
+	);
 	// svelte-ignore state_referenced_locally -- the opening pill is the prop's; the buttons press others after
 	let selected = $state<string | null>(initial);
 	const onRemove = $derived(removable ? () => (selected = null) : undefined);
