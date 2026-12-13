@@ -42,7 +42,7 @@
 		{ key: 'name', label: 'Name', sort: 'name' },
 		{ key: 'code', label: 'Code' },
 		{ key: 'address', label: 'Address' },
-		{ key: 'latency', label: 'Latency', sort: 'latency' }
+		{ key: 'latency', label: 'Latency', sort: 'latency', align: 'right' }
 	];
 
 	let field = $state('name');

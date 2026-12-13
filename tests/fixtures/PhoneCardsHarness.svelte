@@ -1,6 +1,5 @@
 <!--
-	A detail page's tab as a host writes it, two registers in cards that read
-	as cards at or below the compact width (`.responsive-card-table`):
+	Registers in a detail page's tab and a list at the compact width.
 	- a DataTable with a header (its title and a count), a ReadonlyField
 	  above it on the same tab, and cells that hold a value, a badge-like
 	  word and a figure;
@@ -10,7 +9,9 @@
 	  host draws one;
 	- a register whose rows are named by a link (`.row-link` in the
 	  `data-card="title"` cell), each with a chevron at the card's end and
-	  a button in its last cell.
+	  a button in its last cell;
+	- a list with bare text, a secondary line, a long label, a long value
+	  and full-width controls.
 -->
 <script lang="ts">
 	import { TableBodyCell } from 'flowbite-svelte';
@@ -103,4 +104,34 @@ health ok</pre>
 			<TableBodyCell><button type="button" data-act>Download</button></TableBodyCell>
 		{/snippet}
 	</DataTable>
+	<div class="list-table-scroll">
+		<table>
+			<tbody>
+				<tr data-fields>
+					<td data-label="Visits" class="text-right">12</td>
+					<td data-label="Last event" data-card="wide">Inspection completed at the south entrance to the depot
+						<span class="block">Follow-up scheduled</span>
+					</td>
+					<td data-label="Number of inspections completed this month">3</td>
+					<td data-label="Identifier">A0123456789BCDEFGHIJKLMNOPQRSTUVWXYZ0123456789</td>
+					<td data-label=""><button type="button">Edit</button></td>
+				</tr>
+				<tr data-controls>
+					<td data-label="Access" data-card="wide">
+						<form>
+							<select class="w-full" aria-label="Access">
+								<option>View and edit all devices</option>
+							</select>
+						</form>
+					</td>
+					<td data-label="Actions">
+						<div class="table-actions">
+							<button type="button" class="w-36">Edit schedule</button>
+							<button type="button" class="w-36">Remove device</button>
+						</div>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
 </div>

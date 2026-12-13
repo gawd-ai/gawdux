@@ -62,6 +62,7 @@ async function read(page: Page) {
 				cells: [...row.querySelectorAll<HTMLElement>(':scope > td')].map((cell) => ({
 					...box(cell),
 					display: getComputedStyle(cell).display,
+					label: cell.dataset.label,
 					spills: cell.scrollHeight > cell.clientHeight + 1,
 					value: box(cell.querySelector('[data-value]')!)
 				}))
@@ -83,8 +84,14 @@ function expectCardsHoldTheirCells(got: Read) {
 	expect(got.rows).toHaveLength(3);
 	for (const row of got.rows) {
 		expect(row.display).toBe('grid');
+		const valueStart = row.cells[1]!.value.left;
 		for (const [at, cell] of row.cells.entries()) {
 			expect(cell.display).toBe('block');
+			if (at > 0) expect(cell.top).toBeGreaterThan(row.cells[at - 1]!.bottom);
+			if (cell.label) {
+				expect(cell.value.left).toBeGreaterThan(cell.left);
+				expect(cell.value.left).toBeCloseTo(valueStart, 0);
+			}
 			expect(cell.spills, `cell ${at} of ${row.name} holds its value`).toBe(false);
 			expect(cell.value.bottom).toBeLessThanOrEqual(cell.bottom + 0.5);
 			expect(cell.bottom).toBeLessThanOrEqual(row.bottom + 0.5);
@@ -94,7 +101,7 @@ function expectCardsHoldTheirCells(got: Read) {
 				expect(overlap(cell.value, next), `the value of cell ${at} over cell ${other} of ${row.name}`).toBe(false);
 			}
 		}
-		// The address has two lines: its cell is taller than one line of 40px could hold with its label.
+		// Both lines of the address remain visible.
 		expect(row.cells[2]!.value.height).toBeGreaterThan(30);
 	}
 }

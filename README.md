@@ -785,6 +785,13 @@ the page's host, which clips without being a scroller (`.page-fill`).
 
 ### A register in a card
 
+At widths up to 1024px, each field in a register card has its own row.
+The value starts beside its label. Longer values wrap under their first
+line. The label column shrinks on narrow cards. Selects, action groups
+and a final cell with buttons use the full width below their labels.
+This applies to both `.list-table-scroll` and `.responsive-card-table`
+with the existing `data-label` and `data-card` attributes.
+
 A table in a detail page's card that reads as cards on a phone
 (`.responsive-card-table`) stands its cards the compact inset (8px) from
 the card's edges on all four sides: under its header band, from its sides,

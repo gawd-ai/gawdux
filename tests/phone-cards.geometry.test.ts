@@ -93,6 +93,68 @@ async function read(page: Page) {
 const near = (a: number, b: number) => Math.abs(a - b) <= 0.5;
 
 describe.skipIf(GEOMETRY_SKIP !== null)('a register in a card, read as cards', () => {
+	for (const width of [320, 390, 641, 1024]) {
+		it(`keeps each label beside its value and wraps under the value at ${width}`, async () => {
+			const page = await livePage(browser, Harness, FIXTURE, width);
+			const fields = await page.locator('[data-fields] > td').evaluateAll((cells) =>
+				cells.map((cell) => {
+					const { left, right, top, bottom } = cell.getBoundingClientRect();
+					const range = document.createRange();
+					range.selectNodeContents(cell);
+					const lines = [...range.getClientRects()]
+						.filter((r) => r.width > 0)
+						.map(({ left, right, top, bottom }) => ({ left, right, top, bottom }));
+					const label = getComputedStyle(cell, '::before');
+					return { left, right, top, bottom, lines, labelWidth: parseFloat(label.width) };
+				})
+			);
+			await page.close();
+
+			const first = fields[0]!;
+			const start = first.lines[0]!.left;
+			const inset = start - first.left;
+			expect(inset).toBeLessThanOrEqual(128);
+			expect(inset).toBeLessThanOrEqual((first.right - first.left) * 0.4 + 0.5);
+			expect(inset).toBeGreaterThan(90);
+			for (const [i, cell] of fields.slice(0, 4).entries()) {
+				expect(cell.left + cell.labelWidth).toBeLessThan(start);
+				expect(cell.lines[0]!.top - cell.top).toBeLessThan(8);
+				for (const line of cell.lines) {
+					expect(near(line.left, start)).toBe(true);
+					expect(line.right).toBeLessThanOrEqual(cell.right + 0.5);
+					expect(line.bottom).toBeLessThanOrEqual(cell.bottom + 0.5);
+				}
+				expect(fields[i + 1]!.top).toBeGreaterThan(cell.bottom);
+			}
+			// The third label wraps beside a single digit. Its full height belongs to the field.
+			expect(fields[2]!.bottom - fields[2]!.top).toBeGreaterThanOrEqual(32);
+			if (width <= 390) expect(fields[3]!.lines.length).toBeGreaterThan(1);
+			expect(near(fields[4]!.lines[0]!.left, first.left)).toBe(true);
+		});
+	}
+
+	it('keeps selects and action groups full width under their labels', async () => {
+		const page = await livePage(browser, Harness, FIXTURE, 320);
+		const controls = await page.locator('[data-controls] select, [data-controls] .table-actions').evaluateAll((items) =>
+			items.map((item) => {
+				const cell = item.closest('td')!;
+				return {
+					inset: item.getBoundingClientRect().top - cell.getBoundingClientRect().top,
+					width: item.getBoundingClientRect().width,
+					available: cell.clientWidth,
+					overflow: cell.scrollWidth - cell.clientWidth
+				};
+			})
+		);
+		await page.close();
+		expect(controls).toHaveLength(2);
+		for (const control of controls) {
+			expect(control.inset).toBeGreaterThanOrEqual(16);
+			expect(near(control.width, control.available)).toBe(true);
+			expect(control.overflow).toBe(0);
+		}
+	});
+
 	for (const width of [390, 360]) {
 		for (const dark of [false, true]) {
 			const theme = dark ? 'dark' : 'light';

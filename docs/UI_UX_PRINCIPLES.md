@@ -305,15 +305,21 @@ At or below 1024px a register's rows are labelled cards (`tokens.css`, "A
 register on a phone"). Every table in a list's scroller
 (`.list-table-scroll`, which `ListSurface` draws) or in
 `.responsive-card-table` hides its head from sight (it is kept for assistive
-technology) and draws each row as a card, each value under its column's
-name, wrapping instead of truncating.
+technology) and draws each row as a card. Each field has its own line.
+Labels share a column up to 7.5rem wide. Values align at the start of the
+next column, including numbers. A long value wraps under its first line.
+Either the label or the value can set the height of the field.
 
-Each body cell names its column (`data-label`, the host's word for it) or
-its place in the card (`data-card`): `title` heads the card, `wide` spans
-it, `end` sits at its top right, `detail` spans the card under an opened
-row, the lower part of that row's card with no gap above it. A register
-draws one table at every width. An app keeps no card rules and no phone list
-of its own. `DataTable` labels its cells from its column definitions.
+Use `data-label` for the column name. `DataTable` supplies it from the
+column definition. Cells with no label use the full width. Selects,
+`.table-actions` and a last cell with buttons use the full width below
+their labels. Action groups wrap when needed.
+
+Use `data-card` for a cell's position. `title` heads the card, `end` sits
+at its top right and `detail` spans the card below an opened row with no
+gap. A `wide` field follows the same alignment as the other fields.
+A register uses one table at every width. The host needs no phone layout
+of its own.
 
 A card's label is the house's field label, ReadonlyField's
 (`.readonly-label`), so a tab holding fields and a register draws one label

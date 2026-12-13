@@ -1478,9 +1478,10 @@ div.inline-flex.items-center.justify-center.font-medium {
   :is(.responsive-card-table, .list-table-scroll) tbody > tr {
     position: relative;
     display: grid;
+    container-type: inline-size;
     min-width: 0;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem 1rem;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.375rem;
     padding: 0.875rem;
     border: 1px solid var(--gawdux-border);
     border-radius: 0.5rem;
@@ -1497,20 +1498,39 @@ div.inline-flex.items-center.justify-center.font-medium {
     overflow-wrap: anywhere;
     border: 0 !important;
   }
-  :is(.responsive-card-table, .list-table-scroll) tbody > tr > td::before {
+  :is(.responsive-card-table, .list-table-scroll) tbody > tr > td[data-label]::before {
+    content: attr(data-label);
     display: block;
-    margin-bottom: 0.125rem;
+    margin-block-end: 0.125rem;
     font-size: 0.75rem;
     font-weight: 400;
     line-height: 1rem;
     color: var(--gawdux-text-secondary);
   }
-  :is(.responsive-card-table, .list-table-scroll) tbody > tr > td[data-label]::before {
-    content: attr(data-label);
+  :is(.responsive-card-table, .list-table-scroll) tbody > tr > td[data-label='']::before {
+    content: none;
+  }
+  :is(.responsive-card-table, .list-table-scroll) tbody > tr > td[data-label]:not(
+		[data-label=''], [data-card='title'], [data-card='end'], [colspan],
+		:has(select, .table-actions), :last-child:has(button)
+	) {
+    --card-value-start: min(8rem, 39cqi);
+    padding-inline-start: var(--card-value-start) !important;
+    text-align: start;
+    &::before {
+      float: inline-start;
+      inline-size: calc(var(--card-value-start) - 0.5rem);
+      margin-inline-start: calc(-1 * var(--card-value-start));
+      margin-block: 0.125rem 0;
+    }
+  }
+  :is(.responsive-card-table, .list-table-scroll) tbody > tr > td .table-actions {
+    flex-wrap: wrap;
   }
   :is(.responsive-card-table, .list-table-scroll) tbody > tr > td[data-card='title'] {
     grid-column: 1 / -1;
     order: -1;
+    margin-block-end: 0.375rem;
     font-size: 0.875rem;
     line-height: 1.25rem;
   }
@@ -1623,9 +1643,6 @@ div.inline-flex.items-center.justify-center.font-medium {
   }
 }
 @media (min-width: 641px) and (max-width: 1024px) {
-  :is(.responsive-card-table, .list-table-scroll) tbody > tr {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
   .dialog-actions {
     align-items: center;
     flex-direction: row;

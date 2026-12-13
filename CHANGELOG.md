@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Register cards show one field per row at widths up to 1024px. Values
+  start beside their labels and wrap under themselves. Selects, action
+  groups and buttons in the last cell keep the full width. Existing tables
+  in `.list-table-scroll` and `.responsive-card-table` use this layout
+  without markup changes.
+
 ## 0.54.0 - registers on a phone: DateField, a tight card title, a query bar without a search, pills in view, a compact notice
 
 ### Added
