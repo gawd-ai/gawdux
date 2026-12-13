@@ -854,16 +854,25 @@ as they are typed and takes the value's shape once left (or on Enter). It
 never reads a date written day or month first ("12/05/2026"), whose order
 depends on who wrote it, nor a day the month does not have. Text that is not
 a date, or a date outside `min` to `max`, leaves the value empty and, once
-left, draws the field invalid and says so under it (`invalidText`,
-`rangeText`; `invalid` is bindable, so a page holds its save). `onchange` is
-a native change: it is called with the date once the field settles on a new
-one (left, Enter, a day chosen in the picker), or with '' when the text is
-cleared, never with text that is not a date. The calendar button at the
-field's end ("Choose a date", `pickerLabel`) opens the browser's own picker
-and writes the day chosen back. The field is labelled by the page's
-`<label for={id}>` or by `label`, the button is a 44px target at or below
-1024px and the field 44px tall on a touch pointer, and `name` posts the
-value. In a `FormField`, pass its `errorId` as `describedBy` and its
+left (or on Enter), draws the field invalid and says so under it
+(`invalidText`, `rangeText`; `invalid` is bindable, so a page holds its
+save); the same words fail the form's own check, so a form does not submit
+it. `onchange` is a native change: it is called with the date once the
+field settles on a new one (left, Enter, a day chosen in the picker), or
+with '' when the text is cleared, never with text that is not a date.
+Leaving a field the person did not type in changes nothing. A value the
+page sets becomes the text ("2026-12-5" written back once as
+"2026-12-05"; text that is not a date shown invalid and posted as
+nothing). A field whose text is not a date already holds '', so setting ''
+again changes nothing Svelte can see: a page's Reset calls the field's
+`reset()` (`bind:this`), and a form's reset brings back the opening value.
+The calendar button at the field's end ("Choose a date", `pickerLabel`)
+opens the browser's own picker, which belongs to no form, and writes the
+day chosen back (Clear clears it); where the browser cannot open it, the
+focus goes to the field to type the date. The field is labelled by the
+page's `<label for={id}>` or by `label`, the button is a 44px target at or
+below 1024px and the field 44px tall on a touch pointer, and `name` posts
+the value (only a date, nothing while disabled). In a `FormField`, pass its `errorId` as `describedBy` and its
 `invalidClass` as `inputClass`, as for `TimeField`. With `fill` it spans
 its container (a filter panel's or a form grid's cell, beside `w-full`
 controls), its button still at the end. `parseDate` and
@@ -1024,9 +1033,11 @@ what the button leaves; the pressed pill stays whole and clear of the fades
 as the row mounts and when another is pressed (at once for a reader who
 prefers reduced motion), and only the row scrolls, never the page. A register with no text search (a log filtered by
 person, item and dates) gives the bar `search={false}`: no search box, the
-pills start the line and the button keeps its end, at every width; `/`
-focuses nothing, and focus that would go back to the search (Escape closing
-the panel, a filter removed, the filters reset) goes to the filter button.
+pills start the line and take what the button leaves, so the button keeps
+its end on one line at every width; `/` focuses nothing, and focus that
+would go back to the search (Escape closing the panel, a filter removed,
+the filters reset) goes to the filter button, or with none to the pressed
+pill, or to the bar.
 A date among the fields is a `DateField` with `fill`, as wide as the
 `w-full` controls beside it.
 

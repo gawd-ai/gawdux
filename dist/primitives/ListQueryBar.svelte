@@ -30,7 +30,8 @@
 		 * false: the quick filters start the line, the filter button stays at
 		 * its end, `/` focuses nothing, and focus that would return to the
 		 * search (Escape closing the panel, a filter removed, the filters
-		 * reset) returns to the filter button.
+		 * reset) returns to the filter button, or with no filter button to
+		 * the pressed quick filter (else the first), or to the bar itself.
 		 */
 		search?: boolean;
 		/**
@@ -116,9 +117,22 @@
 	let rootElement: HTMLElement | null = null;
 	let filterButton: HTMLButtonElement | null = $state(null);
 
-	/** Where focus returns: the search, or the filter button in a bar without one. */
+	/**
+	 * Where focus returns: the search; in a bar without one the filter
+	 * button, else the pressed quick filter (or the first), else the bar.
+	 */
 	function focusHome() {
-		(search ? inputEl : filterButton)?.focus({ preventScroll: true });
+		const target = search
+			? inputEl
+			: (filterButton ??
+				rootElement?.querySelector<HTMLElement>(
+					'.list-query-quick-filters button[aria-pressed="true"]'
+				) ??
+				rootElement?.querySelector<HTMLElement>('.list-query-quick-filters button') ??
+				rootElement);
+		// The bar itself takes the focus out of the tab order.
+		if (target === rootElement && rootElement) rootElement.tabIndex = -1;
+		target?.focus({ preventScroll: true });
 	}
 
 	const panelId = $derived(filterPanelId ?? `${instanceId}-filters`);
@@ -351,12 +365,20 @@
 		display: none;
 	}
 
-	/* With no search, the quick filters start the line and give way to the
-	   filter button (they scroll inside what it leaves), which keeps the
-	   line's end as it stands in a searched bar: one line at every width. */
+	/* With no search, the quick filters start the line and take what the
+	   filter button leaves (they scroll inside it), from no width up, so the
+	   button keeps the line's end as it stands in a searched bar: one line
+	   at every width. From their own width, a row of pills wider than the
+	   line took it whole and sent the button to a second line. */
 	.list-query-quick-filters-lead {
-		flex: 0 1 auto;
+		flex: 1 1 0%;
 		min-width: 0;
+	}
+
+	/* A bar with no search and no filter button takes the focus back itself
+	   when a filter chip goes and nothing else can; it draws no ring. */
+	:global(.list-query-bar[tabindex='-1']:focus) {
+		outline: none;
 	}
 	.list-query-filter-end {
 		margin-left: auto;

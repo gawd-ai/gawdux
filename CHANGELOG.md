@@ -20,26 +20,43 @@
   - `min` and `max` bound it: a date outside them leaves the value empty
     and, once left, is invalid ("Enter a date from 2026-12-01 to
     2026-12-31.", `rangeText`); they bound the picker too.
-  - Text that is not a date, once left, draws the field invalid with
-    "Enter a date as YYYY-MM-DD." under it (`invalidText`); `invalid` is
-    bindable, as TimeField's is.
+  - Text that is not a date, once left (or on Enter), draws the field
+    invalid with "Enter a date as YYYY-MM-DD." under it (`invalidText`);
+    `invalid` is bindable, as TimeField's is. The message waits while the
+    field is typed in, so it is announced once, when the field settles.
+  - Text that is not a date in range also fails the form's own check on
+    the field, in the same words (`setCustomValidity`), so a form does not
+    submit it, `required` or not; a required field that is empty fails as
+    any required input does.
+  - Leaving a field the person did not type in changes nothing. A value
+    the page sets becomes the text: a date in another shape the field reads
+    ("2026-12-5") is written back as "2026-12-05", once, with no
+    `onchange`; text that is not a date is kept, shown invalid at once,
+    fails the form's check and posts nothing.
+  - `reset(next = '')` (bind:this) takes the page's value whatever the
+    field shows: writing the value a field already holds (its value is ''
+    while its text is not a date) is no change Svelte passes on, so a
+    page's Reset clears such text with it. A form's reset brings back the
+    opening value.
   - `onchange` is a native change: called with the date once the field
     settles on a new one (left, Enter, a day chosen in the picker), or with
-    '' when the text is cleared; never with text that is not a date, and
-    never for a value the page sets.
+    '' when the text is cleared (or the picker's Clear chosen); never with
+    text that is not a date, and never for a value the page sets.
   - The calendar button at the field's end ("Choose a date",
     `pickerLabel`) opens the browser's own picker (`showPicker()` on a
-    hidden `<input type="date">`, out of the tab order and hidden from
-    assistive technology; where the browser has none or refuses it, the
-    hidden input is focused and clicked). The picker opens on the field's
-    date and writes the day chosen back in the house shape, focus returning
-    to the field.
+    hidden `<input type="date">`, out of the tab order, hidden from
+    assistive technology, and in no form, so it is neither posted nor
+    checked). The picker opens on the field's date and writes the day
+    chosen back in the house shape, focus returning to the field. Where
+    the browser has no picker to open or refuses it, the focus goes to the
+    field to type the date, never to the hidden input.
   - 36px tall with a mouse, as every house input; at or below 1024px the
     button is a 44px target, and on a touch pointer the field is 44px tall.
   - Labelled by the page's `<label for={id}>` or by `label`, its shape as
     its description; `describedBy` and `inputClass` take a `FormField`'s
-    error and invalid class; `name` posts the value; `required`,
-    `disabled`, `placeholder` ("YYYY-MM-DD"), `className`.
+    error and invalid class; `name` posts the value (only a date, and
+    nothing while the field is disabled); `required`, `disabled`,
+    `placeholder` ("YYYY-MM-DD"), `className`.
   - `fill` spans the container's width (a filter panel's or a form grid's
     cell, beside `w-full` controls), the button still at the end and a 44px
     target at or below 1024px. A 9.5rem field left a ragged edge beside
@@ -50,12 +67,15 @@
 - `ListQueryBar` takes `search` (default true). A register with no text
   search but view pills and filters (a log filtered by person, item and
   dates) gives `search={false}`: no search box; the quick filters start
-  the line and give way to the filter button, which keeps the line's end as
-  in a searched bar; `/` does nothing (and goes to a searched bar on the
-  page, if there is one); Escape still closes the open panel, and focus
-  that went back to the search (Escape, a filter removed, the filters
-  reset) goes to the filter button. A searched bar is unchanged.
-  `tests/SearchQueryPrimitives.test.ts` (6 new).
+  the line and take what the filter button leaves, scrolling inside it, so
+  the button keeps the line's end as in a searched bar, on one line at
+  every width; `/` does nothing (and goes to a searched bar on the page, if
+  there is one); Escape still closes the open panel, and focus that went
+  back to the search (Escape, a filter removed, the filters reset) goes to
+  the filter button, or with none to the pressed quick filter (else the
+  first), or to the bar itself. A searched bar is unchanged.
+  `tests/SearchQueryPrimitives.test.ts` (9 new),
+  `tests/pills-in-view.geometry.test.ts` (one line at 700, 900 and 1440).
 - `ListSurface` and `ListPageScaffold` take `noticeCompact` (default
   false), and `SurfaceFeedback` passes it to its notice: the standing notice
   is drawn as a compact band (`PageFeedback`'s `compact` with
@@ -104,6 +124,8 @@
 - A register with no text search: drop a search box kept only to hold the
   bar's layout, and give `ListQueryBar` `search={false}`.
 - A DateField among `w-full` controls takes `fill`.
+- A page's Reset that clears a DateField calls its `reset()` (bind:this)
+  as well as setting the bound value, so text that is not a date goes too.
 - A notice over a register that crowds its rows on a phone: give
   `ListSurface` or `ListPageScaffold` `noticeCompact`.
 - Drop a host's own code that scrolled a pressed pill into view.

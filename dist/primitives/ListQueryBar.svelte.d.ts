@@ -28,7 +28,8 @@ export interface ListQueryBarProps {
      * false: the quick filters start the line, the filter button stays at
      * its end, `/` focuses nothing, and focus that would return to the
      * search (Escape closing the panel, a filter removed, the filters
-     * reset) returns to the filter button.
+     * reset) returns to the filter button, or with no filter button to
+     * the pressed quick filter (else the first), or to the bar itself.
      */
     search?: boolean;
     /**

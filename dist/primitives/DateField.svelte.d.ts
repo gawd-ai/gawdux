@@ -33,6 +33,8 @@ type $$ComponentProps = {
     /** A value the field settled on (left, Enter, chosen in the picker, or cleared). */
     onchange?: (value: string) => void;
 };
-declare const DateField: import("svelte").Component<$$ComponentProps, {}, "invalid" | "value">;
+declare const DateField: import("svelte").Component<$$ComponentProps, {
+    reset: (next?: string) => void;
+}, "invalid" | "value">;
 type DateField = ReturnType<typeof DateField>;
 export default DateField;
