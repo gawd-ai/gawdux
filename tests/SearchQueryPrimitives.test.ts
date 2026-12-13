@@ -311,3 +311,100 @@ describe('ListQueryBar on a phone: the filter button at the end of the pill row'
 		expect(parts).toEqual(['search', 'pills', 'filter']);
 	});
 });
+
+describe('ListQueryBar without a search', () => {
+	const pills = createRawSnippet(() => ({
+		render: () => '<div data-testid="pills"><button type="button">All</button></div>'
+	}));
+
+	function parts() {
+		const row = screen.getByTestId('pills').closest('.list-query-quick-filters')!.parentElement!;
+		return Array.from(row.children, (child) =>
+			child.classList.contains('list-query-search')
+				? 'search'
+				: child.classList.contains('list-query-quick-filters')
+					? 'pills'
+					: child.classList.contains('list-query-filter-button')
+						? 'filter'
+						: 'other'
+		);
+	}
+
+	it('draws no search: the pills start the line and the filter button keeps its end', () => {
+		render(ListQueryBar, { props: { search: false, quickFilters: pills, advancedFilters } });
+		expect(screen.queryByRole('textbox')).toBeNull();
+		expect(document.querySelector('.list-query-search')).toBeNull();
+		expect(parts()).toEqual(['pills', 'filter']);
+		expect(screen.getByRole('button', { name: 'Filters' }).classList.contains('list-query-filter-end')).toBe(true);
+		expect(document.querySelector('.list-query-quick-filters')!.classList.contains('list-query-quick-filters-lead')).toBe(true);
+	});
+
+	it('pushes the filter button to the line end and lets the pills give way to it', () => {
+		const css = postcss.parse(
+			listQueryBarSource.slice(listQueryBarSource.indexOf('<style>') + 7, listQueryBarSource.lastIndexOf('</style>'))
+		);
+		const top = (selector: string) => {
+			const found: Record<string, string> = {};
+			css.walkRules((rule) => {
+				if (rule.parent?.type !== 'root' || !rule.selectors.includes(selector)) return;
+				rule.walkDecls((decl) => {
+					found[decl.prop] = decl.value;
+				});
+			});
+			return found;
+		};
+		expect(top('.list-query-filter-end')).toEqual({ 'margin-left': 'auto' });
+		expect(top('.list-query-quick-filters-lead')).toEqual({ flex: '0 1 auto', 'min-width': '0' });
+	});
+
+	it('keeps a searched bar as it was', () => {
+		render(ListQueryBar, { props: { quickFilters: pills, advancedFilters } });
+		expect(parts()).toEqual(['search', 'pills', 'filter']);
+		expect(screen.getByRole('button', { name: 'Filters' }).classList.contains('list-query-filter-end')).toBe(false);
+		expect(document.querySelector('.list-query-quick-filters-lead')).toBeNull();
+	});
+
+	it('takes no slash: the key does nothing, and a searched bar after it keeps it', async () => {
+		render(ListQueryBar, { props: { search: false, quickFilters: pills, advancedFilters } });
+		const outside = document.createElement('button');
+		document.body.append(outside);
+		outside.focus();
+		const slash = new KeyboardEvent('keydown', { key: '/', bubbles: true, cancelable: true });
+		outside.dispatchEvent(slash);
+		expect(slash.defaultPrevented).toBe(false);
+		expect(document.activeElement).toBe(outside);
+
+		render(ListQueryBar, { props: { ariaLabel: 'Second search' } });
+		await fireEvent.keyDown(outside, { key: '/' });
+		expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Second search' }));
+		outside.remove();
+	});
+
+	it('closes its open panel with Escape and returns focus to the filter button', async () => {
+		render(ListQueryBar, { props: { search: false, filtersOpen: true, advancedFilters, value: 'stale' } });
+		const owner = screen.getByLabelText('Owner');
+		owner.focus();
+		await fireEvent.keyDown(owner, { key: 'Escape' });
+		expect(screen.queryByRole('region', { name: 'Filters' })).toBeNull();
+		expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Filters' }));
+	});
+
+	it('returns focus to the filter button when a filter is removed or the filters reset', async () => {
+		let focusWhenRemoved: Element | null = null;
+		let focusWhenReset: Element | null = null;
+		render(ListQueryBar, {
+			props: {
+				search: false,
+				advancedFilters,
+				activeFilters: [{ id: 'person', label: 'Person', value: 'A. Reader' }],
+				onRemoveFilter: () => (focusWhenRemoved = document.activeElement),
+				onResetFilters: () => (focusWhenReset = document.activeElement)
+			}
+		});
+		const button = screen.getByRole('button', { name: 'Filters, 1 active filter' });
+		await fireEvent.click(screen.getByRole('button', { name: 'Remove Person: A. Reader filter' }));
+		expect(focusWhenRemoved).toBe(button);
+		await fireEvent.click(screen.getByRole('button', { name: 'Reset filters' }));
+		expect(focusWhenReset).toBe(button);
+	});
+});
